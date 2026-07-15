@@ -1,0 +1,199 @@
+"""Benchmark orchestrator.
+
+For each model x task, run K independent samples. Each sample:
+  attempt 0: raw generation -> compile/run/score
+  attempts 1..MAX_REPAIR_ROUNDS: feed failure back, regenerate, rescore
+  (stops early on pass)
+
+The two headline numbers this produces, reported as mean +/- std over the K
+sample-runs (not pass@k-any — we want a stable number with honest error bars):
+  raw_pass_rate      — how well the model writes Mojo cold (the gap)
+  repaired_pass_rate — how much a compiler-in-the-loop closes it (the product)
+
+Usage:
+  export ANTHROPIC_API_KEY=...
+  python run_bench.py                 # full run (K from config)
+  python run_bench.py --k 1           # single sample per task (cheap)
+  python run_bench.py --dry           # harness-only run using canned sources, no API
+  python run_bench.py --task <id>     # single task (cheap live smoke test)
+  python run_bench.py --limit N       # first N tasks
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import statistics
+import time
+from datetime import datetime, timezone
+
+from config import TASKS_FILE, RESULTS_DIR, MODELS, MAX_REPAIR_ROUNDS, PRICING, K
+import compiler
+
+
+def load_tasks() -> list[dict]:
+    return json.loads(TASKS_FILE.read_text())["tasks"]
+
+
+def run_sample(model: str, task: dict) -> dict:
+    """One independent raw -> repair chain for a task. Never raises: a bench
+    error is recorded as a failed sample so every task keeps exactly K samples
+    (needed for the per-sample-run variance)."""
+    import generate  # deferred so --dry works without the anthropic package/key
+
+    try:
+        attempts = []
+        t0 = time.time()
+        source, usage = generate.generate_raw(model, task["prompt"])
+        api_s = round(time.time() - t0, 2)
+        verdict = compiler.check(source, task["expected_stdout"])
+        attempts.append({"round": 0, "source": source, "api_s": api_s, **usage, **verdict.to_dict()})
+
+        rounds = 0
+        while not verdict.passed and rounds < MAX_REPAIR_ROUNDS:
+            rounds += 1
+            t0 = time.time()
+            source, usage = generate.generate_repair(
+                model, task["prompt"], source, verdict.stage, verdict.errors
+            )
+            api_s = round(time.time() - t0, 2)
+            verdict = compiler.check(source, task["expected_stdout"])
+            attempts.append({"round": rounds, "source": source, "api_s": api_s, **usage, **verdict.to_dict()})
+
+        return {
+            "raw_pass": attempts[0]["passed"],
+            "final_pass": verdict.passed,
+            "rounds_used": rounds,
+            "first_failure_stage": attempts[0]["stage"],
+            "tokens_in": sum(a["tokens_in"] for a in attempts),
+            "tokens_out": sum(a["tokens_out"] for a in attempts),
+            "attempts": attempts,
+        }
+    except Exception as e:  # keep the run alive; record as a failed sample
+        return {
+            "raw_pass": False, "final_pass": False, "rounds_used": 0,
+            "first_failure_stage": "bench_error", "attempts": [],
+            "tokens_in": 0, "tokens_out": 0, "bench_error": str(e),
+        }
+
+
+def run_task(model: str, task: dict, k: int) -> dict:
+    samples = [run_sample(model, task) for _ in range(k)]
+    return {
+        "task_id": task["id"],
+        "category": task["category"],
+        "k": k,
+        "raw_pass_rate": sum(s["raw_pass"] for s in samples) / k,
+        "repaired_pass_rate": sum(s["final_pass"] for s in samples) / k,
+        "tokens_in": sum(s["tokens_in"] for s in samples),
+        "tokens_out": sum(s["tokens_out"] for s in samples),
+        "samples": samples,
+    }
+
+
+def _cost_usd(model: str, tokens_in: int, tokens_out: int) -> float | None:
+    if model not in PRICING:
+        return None
+    in_rate, out_rate = PRICING[model]
+    return round((tokens_in * in_rate + tokens_out * out_rate) / 1_000_000, 4)
+
+
+def run_model(model: str, tasks: list[dict], k: int) -> dict:
+    results = []
+    for i, task in enumerate(tasks, 1):
+        print(f"[{model}] {i}/{len(tasks)} {task['id']} (k={k}) ...", flush=True)
+        r = run_task(model, task, k)
+        print(f"    raw={r['raw_pass_rate']:.0%} final={r['repaired_pass_rate']:.0%}", flush=True)
+        results.append(r)
+
+    n = len(results)
+    # Per-sample-run rates: treat sample index s across all tasks as one full
+    # run, so std over the K columns estimates real run-to-run variance.
+    raw_runs, rep_runs = [], []
+    for s in range(k):
+        raw_runs.append(sum(r["samples"][s]["raw_pass"] for r in results) / n)
+        rep_runs.append(sum(r["samples"][s]["final_pass"] for r in results) / n)
+    std = statistics.pstdev if k > 1 else (lambda xs: 0.0)
+
+    tokens_in = sum(r["tokens_in"] for r in results)
+    tokens_out = sum(r["tokens_out"] for r in results)
+    # raw = attempt-0 of every sample; the delta vs total is the repair cost
+    raw_in = sum(s["attempts"][0]["tokens_in"] for r in results for s in r["samples"] if s["attempts"])
+    raw_out = sum(s["attempts"][0]["tokens_out"] for r in results for s in r["samples"] if s["attempts"])
+    return {
+        "model": model,
+        "k": k,
+        "raw_pass_rate": statistics.mean(raw_runs),
+        "raw_pass_std": std(raw_runs),
+        "repaired_pass_rate": statistics.mean(rep_runs),
+        "repaired_pass_std": std(rep_runs),
+        "tokens_in": tokens_in,
+        "tokens_out": tokens_out,
+        "raw_cost_usd": _cost_usd(model, raw_in, raw_out),
+        "total_cost_usd": _cost_usd(model, tokens_in, tokens_out),
+        "tasks": results,
+    }
+
+
+def dry_run(tasks: list[dict]) -> None:
+    """Exercise the harness without any API calls: a canned-correct FizzBuzz
+    and canned-wrong everything else. Validates compiler.py end to end."""
+    fizz = (
+        "def main():\n"
+        "    for i in range(1, 16):\n"
+        "        if i % 15 == 0:\n            print(\"FizzBuzz\")\n"
+        "        elif i % 3 == 0:\n            print(\"Fizz\")\n"
+        "        elif i % 5 == 0:\n            print(\"Buzz\")\n"
+        "        else:\n            print(i)\n"
+    )
+    v = compiler.check(fizz, tasks[0]["expected_stdout"])
+    print("dry fizzbuzz ->", v.stage)
+    v2 = compiler.check("class X:\n    pass\n\ndef main():\n    pass\n", "x\n")
+    print("dry pyclass  ->", v2.stage)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--dry", action="store_true", help="harness self-test, no API")
+    parser.add_argument("--task", help="run only the task with this id")
+    parser.add_argument("--limit", type=int, help="run only the first N tasks")
+    parser.add_argument("--k", type=int, default=K,
+                        help=f"samples per task (default {K} from config; use 1 for cheap smoke tests)")
+    args = parser.parse_args()
+
+    tasks = load_tasks()
+    if args.dry:
+        dry_run(tasks)
+        return
+    if args.task:
+        tasks = [t for t in tasks if t["id"] == args.task]
+        if not tasks:
+            raise SystemExit(f"no task with id {args.task!r}")
+    if args.limit:
+        tasks = tasks[: args.limit]
+
+    RESULTS_DIR.mkdir(exist_ok=True)
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    t0 = time.time()
+    run = {
+        "run_id": stamp,
+        "toolchain": compiler.toolchain_version(),
+        "n_tasks": len(tasks),
+        "k": args.k,
+        "max_repair_rounds": MAX_REPAIR_ROUNDS,
+        "models": [run_model(m, tasks, args.k) for m in MODELS],
+        "wall_time_s": None,
+    }
+    run["wall_time_s"] = round(time.time() - t0, 1)
+
+    out = RESULTS_DIR / f"run_{stamp}.json"
+    out.write_text(json.dumps(run, indent=2))
+    print(f"\nwrote {out}")
+    for m in run["models"]:
+        cost = f" · ${m['total_cost_usd']:.2f}" if m["total_cost_usd"] is not None else ""
+        print(f"{m['model']}: raw {m['raw_pass_rate']:.0%}±{m['raw_pass_std']:.0%} -> "
+              f"repaired {m['repaired_pass_rate']:.0%}±{m['repaired_pass_std']:.0%}"
+              f" · {m['tokens_in']}in/{m['tokens_out']}out tok{cost}")
+
+
+if __name__ == "__main__":
+    main()

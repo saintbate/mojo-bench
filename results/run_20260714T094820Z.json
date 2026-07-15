@@ -1,0 +1,1171 @@
+{
+  "run_id": "20260714T094820Z",
+  "toolchain": "mojo 0.26.2.0",
+  "n_tasks": 19,
+  "max_repair_rounds": 3,
+  "models": [
+    {
+      "model": "claude-sonnet-5",
+      "raw_pass_rate": 0.5263157894736842,
+      "repaired_pass_rate": 1.0,
+      "tokens_in": 12404,
+      "tokens_out": 2859,
+      "raw_cost_usd": 0.0389,
+      "total_cost_usd": 0.0801,
+      "tasks": [
+        {
+          "task_id": "basics_01_fizzbuzz",
+          "category": "basics_control",
+          "raw_pass": true,
+          "final_pass": true,
+          "rounds_used": 0,
+          "first_failure_stage": "pass",
+          "tokens_in": 188,
+          "tokens_out": 96,
+          "attempts": [
+            {
+              "round": 0,
+              "source": "fn main():\n    for i in range(1, 16):\n        if i % 15 == 0:\n            print(\"FizzBuzz\")\n        elif i % 3 == 0:\n            print(\"Fizz\")\n        elif i % 5 == 0:\n            print(\"Buzz\")\n        else:\n            print(i)\n",
+              "api_s": 2.5,
+              "tokens_in": 188,
+              "tokens_out": 96,
+              "passed": true,
+              "stage": "pass",
+              "stdout": "1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz\n",
+              "errors": "",
+              "duration_s": 0.990001916885376
+            }
+          ]
+        },
+        {
+          "task_id": "basics_02_string_build",
+          "category": "basics_control",
+          "raw_pass": false,
+          "final_pass": true,
+          "rounds_used": 1,
+          "first_failure_stage": "compile_error",
+          "tokens_in": 761,
+          "tokens_out": 143,
+          "attempts": [
+            {
+              "round": 0,
+              "source": "fn main():\n    let word = \"mojo\"\n    var result: String = \"\"\n    for i in range(3):\n        if i > 0:\n            result += \"-\"\n        result += word\n    print(result)\n    print(len(result))\n",
+              "api_s": 1.82,
+              "tokens_in": 179,
+              "tokens_out": 75,
+              "passed": false,
+              "stage": "compile_error",
+              "stdout": "",
+              "errors": "/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_c720f816f2.mojo:2:5: error: use of unknown declaration 'let'\n    let word = \"mojo\"\n    ^~~\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_c720f816f2.mojo:2:9: error: statements must start at the beginning of a line\n    let word = \"mojo\"\n        ^\n/Users/nicholasbateman/Downloads/mojo-bench/.venv/bin/mojo: error: failed to parse the provided Mojo source module\n",
+              "duration_s": 0.13098597526550293
+            },
+            {
+              "round": 1,
+              "source": "fn main():\n    var word = \"mojo\"\n    var result: String = \"\"\n    for i in range(3):\n        if i > 0:\n            result += \"-\"\n        result += word\n    print(result)\n    print(len(result))\n",
+              "api_s": 1.82,
+              "tokens_in": 582,
+              "tokens_out": 68,
+              "passed": true,
+              "stage": "pass",
+              "stdout": "mojo-mojo-mojo\n14\n",
+              "errors": "",
+              "duration_s": 1.0172162055969238
+            }
+          ]
+        },
+        {
+          "task_id": "pydiv_01_struct_not_class",
+          "category": "python_divergence",
+          "raw_pass": true,
+          "final_pass": true,
+          "rounds_used": 0,
+          "first_failure_stage": "pass",
+          "tokens_in": 191,
+          "tokens_out": 168,
+          "attempts": [
+            {
+              "round": 0,
+              "source": "struct Point:\n    var x: Int\n    var y: Int\n\n    fn __init__(out self, x: Int, y: Int):\n        self.x = x\n        self.y = y\n\n    fn manhattan(self) -> Int:\n        var ax = self.x\n        if ax < 0:\n            ax = -ax\n        var ay = self.y\n        if ay < 0:\n            ay = -ay\n        return ax + ay\n\n\ndef main():\n    var p = Point(-3, 4)\n    print(p.manhattan())\n",
+              "api_s": 2.34,
+              "tokens_in": 191,
+              "tokens_out": 168,
+              "passed": true,
+              "stage": "pass",
+              "stdout": "7\n",
+              "errors": "",
+              "duration_s": 0.9853110313415527
+            }
+          ]
+        },
+        {
+          "task_id": "pydiv_02_struct_method_mutate",
+          "category": "python_divergence",
+          "raw_pass": true,
+          "final_pass": true,
+          "rounds_used": 0,
+          "first_failure_stage": "pass",
+          "tokens_in": 198,
+          "tokens_out": 115,
+          "attempts": [
+            {
+              "round": 0,
+              "source": "struct Counter:\n    var count: Int\n\n    fn __init__(out self):\n        self.count = 0\n\n    fn increment(mut self, amount: Int):\n        self.count += amount\n\n\nfn main():\n    var c = Counter()\n    c.increment(1)\n    c.increment(2)\n    c.increment(3)\n    print(c.count)\n",
+              "api_s": 2.09,
+              "tokens_in": 198,
+              "tokens_out": 115,
+              "passed": true,
+              "stage": "pass",
+              "stdout": "6\n",
+              "errors": "",
+              "duration_s": 0.9894440174102783
+            }
+          ]
+        },
+        {
+          "task_id": "pydiv_03_no_list_of_any",
+          "category": "python_divergence",
+          "raw_pass": false,
+          "final_pass": true,
+          "rounds_used": 1,
+          "first_failure_stage": "compile_error",
+          "tokens_in": 1812,
+          "tokens_out": 250,
+          "attempts": [
+            {
+              "round": 0,
+              "source": "from collections import List\nfrom algorithm.sort import sort\n\nfn main():\n    var lst = List[Int](5, 3, 8, 1)\n    sort(lst)\n    for i in range(len(lst)):\n        print(lst[i])\n",
+              "api_s": 1.87,
+              "tokens_in": 168,
+              "tokens_out": 83,
+              "passed": false,
+              "stage": "compile_error",
+              "stdout": "",
+              "errors": "/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_382d566976.mojo:1:6: warning: Implicit standard library imports are deprecated and will be removed in a future release; fully qualify with 'std.' instead\nfrom collections import List\n     ^\n     std.\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_382d566976.mojo:2:6: warning: Implicit standard library imports are deprecated and will be removed in a future release; fully qualify with 'std.' instead\nfrom algorithm.sort import sort\n     ^\n     std.\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_382d566976.mojo:2:16: error: unable to locate module 'sort'\nfrom algorithm.sort import sort\n               ^\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_382d566976.mojo:5:24: error: no matching function in initialization\n    var lst = List[Int](5, 3, 8, 1)\n              ~~~~~~~~~^~~~~~~~~~~~\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_382d566976.mojo:1:1: note: candidate not viable: expected at most 0 positional arguments, got 4\nfrom collections import List\n^\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_382d566976.mojo:1:1: note: candidate not viable: missing 1 required keyword-only argument: 'capacity'\nfrom collections import List\n^\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_382d566976.mojo:1:1: note: candidate not viable: missing 2 required keyword-only arguments: 'length', 'fill'\nfrom collections import List\n^\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_382d566976.mojo:1:1: note: candidate not viable: missing 1 required keyword-only argument: '__list_literal__'\nfrom collections import List\n^\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_382d566976.mojo:1:1: note: candidate not viable: missing 1 required keyword-only argument: 'elements'\nfrom collections import List\n^\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_382d566976.mojo:1:1: note: candidate not viable: expected at most 1 positional argument, got 4\nfrom collections import List\n^\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_382d566976.mojo:1:1: note: candidate not viable: missing 1 required keyword-only argument: 'unsafe_uninit_length'\nfrom collections import List\n^\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_382d566976.mojo:1:1: note: candidate not viable: missing 1 required keyword-only argument: 'copy'\nfrom collections import List\n^\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_382d566976.mojo:1:1: note: candidate not viable: missing 1 required keyword-only argument: 'take'\nfrom collections import List\n^\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_382d566976.mojo:1:1: note: generated function with type 'def[T: Copyable, +](*, deinit take: List[T]) -> List[T]'\nfrom collections import List\n^\n/Users/nicholasbateman/Downloads/mojo-bench/.venv/bin/mojo: error: failed to parse the provided Mojo source module\n",
+              "duration_s": 0.16223883628845215
+            },
+            {
+              "round": 1,
+              "source": "fn main():\n    var lst = List[Int]()\n    lst.append(5)\n    lst.append(3)\n    lst.append(8)\n    lst.append(1)\n\n    var n = len(lst)\n    for i in range(n):\n        for j in range(0, n - i - 1):\n            if lst[j] > lst[j + 1]:\n                var tmp = lst[j]\n                lst[j] = lst[j + 1]\n                lst[j + 1] = tmp\n\n    for i in range(n):\n        print(lst[i])\n",
+              "api_s": 3.41,
+              "tokens_in": 1644,
+              "tokens_out": 167,
+              "passed": true,
+              "stage": "pass",
+              "stdout": "1\n3\n5\n8\n",
+              "errors": "",
+              "duration_s": 1.056753158569336
+            }
+          ]
+        },
+        {
+          "task_id": "pydiv_04_dict_usage",
+          "category": "python_divergence",
+          "raw_pass": false,
+          "final_pass": true,
+          "rounds_used": 1,
+          "first_failure_stage": "compile_error",
+          "tokens_in": 1023,
+          "tokens_out": 184,
+          "attempts": [
+            {
+              "round": 0,
+              "source": "from collections import Dict\n\nfn main():\n    var d = Dict[String, Int]()\n    d[\"a\"] = 1\n    d[\"b\"] = 2\n    d[\"c\"] = 3\n    d[\"d\"] = 4\n    print(d[\"b\"])\n    print(len(d))\n",
+              "api_s": 1.95,
+              "tokens_in": 198,
+              "tokens_out": 93,
+              "passed": false,
+              "stage": "compile_error",
+              "stdout": "",
+              "errors": "/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_092b8a2d34.mojo:1:6: warning: Implicit standard library imports are deprecated and will be removed in a future release; fully qualify with 'std.' instead\nfrom collections import Dict\n     ^\n     std.\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_092b8a2d34.mojo:9:12: error: cannot call function that may raise in a context that cannot raise\n    print(d[\"b\"])\n          ~^~~~~\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_092b8a2d34.mojo:9:12: note: try surrounding the call in a 'try' block\n    print(d[\"b\"])\n           ^\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_092b8a2d34.mojo:3:4: note: or mark surrounding function as 'raises'\nfn main():\n   ^\n/Users/nicholasbateman/Downloads/mojo-bench/.venv/bin/mojo: error: failed to parse the provided Mojo source module\n",
+              "duration_s": 0.16589713096618652
+            },
+            {
+              "round": 1,
+              "source": "from std.collections import Dict\n\nfn main() raises:\n    var d = Dict[String, Int]()\n    d[\"a\"] = 1\n    d[\"b\"] = 2\n    d[\"c\"] = 3\n    d[\"d\"] = 4\n    print(d[\"b\"])\n    print(len(d))\n",
+              "api_s": 1.75,
+              "tokens_in": 825,
+              "tokens_out": 91,
+              "passed": true,
+              "stage": "pass",
+              "stdout": "2\n4\n",
+              "errors": "",
+              "duration_s": 1.1798841953277588
+            }
+          ]
+        },
+        {
+          "task_id": "own_01_transfer",
+          "category": "ownership_borrow",
+          "raw_pass": false,
+          "final_pass": true,
+          "rounds_used": 1,
+          "first_failure_stage": "compile_error",
+          "tokens_in": 793,
+          "tokens_out": 176,
+          "attempts": [
+            {
+              "round": 0,
+              "source": "struct Holder:\n    var value: String\n\n    fn __init__(out self, value: String):\n        self.value = value\n\n\nfn consume(owned holder: Holder):\n    print(holder.value)\n\n\nfn main():\n    var h = Holder(\"moved\")\n    consume(h^)\n",
+              "api_s": 1.99,
+              "tokens_in": 214,
+              "tokens_out": 92,
+              "passed": false,
+              "stage": "compile_error",
+              "stdout": "",
+              "errors": "/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_ba1dc135dc.mojo:8:18: error: expected ')' in argument list\nfn consume(owned holder: Holder):\n                 ^\n/Users/nicholasbateman/Downloads/mojo-bench/.venv/bin/mojo: error: failed to parse the provided Mojo source module\n",
+              "duration_s": 0.14067697525024414
+            },
+            {
+              "round": 1,
+              "source": "struct Holder:\n    var value: String\n\n    fn __init__(out self, value: String):\n        self.value = value\n\n\nfn consume(var holder: Holder):\n    print(holder.value)\n\n\nfn main():\n    var h = Holder(\"moved\")\n    consume(h^)\n",
+              "api_s": 1.83,
+              "tokens_in": 579,
+              "tokens_out": 84,
+              "passed": true,
+              "stage": "pass",
+              "stdout": "moved\n",
+              "errors": "",
+              "duration_s": 0.9793777465820312
+            }
+          ]
+        },
+        {
+          "task_id": "own_02_mut_arg",
+          "category": "ownership_borrow",
+          "raw_pass": false,
+          "final_pass": true,
+          "rounds_used": 2,
+          "first_failure_stage": "compile_error",
+          "tokens_in": 1135,
+          "tokens_out": 163,
+          "attempts": [
+            {
+              "round": 0,
+              "source": "fn double_in_place(x: inout Int):\n    x = x * 2\n\n\ndef main():\n    var n = 21\n    double_in_place(n)\n    print(n)\n",
+              "api_s": 1.83,
+              "tokens_in": 178,
+              "tokens_out": 59,
+              "passed": false,
+              "stage": "compile_error",
+              "stdout": "",
+              "errors": "/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_6a7a55b0b3.mojo:1:29: error: expected ')' in argument list\nfn double_in_place(x: inout Int):\n                            ^\n/Users/nicholasbateman/Downloads/mojo-bench/.venv/bin/mojo: error: failed to parse the provided Mojo source module\n",
+              "duration_s": 0.1381969451904297
+            },
+            {
+              "round": 1,
+              "source": "fn double_in_place(inout x: Int):\n    x = x * 2\n\n\ndef main():\n    var n = 21\n    double_in_place(n)\n    print(n)\n",
+              "api_s": 1.73,
+              "tokens_in": 479,
+              "tokens_out": 52,
+              "passed": false,
+              "stage": "compile_error",
+              "stdout": "",
+              "errors": "/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_8c671e8fe8.mojo:1:26: error: expected ')' in argument list\nfn double_in_place(inout x: Int):\n                         ^\n/Users/nicholasbateman/Downloads/mojo-bench/.venv/bin/mojo: error: failed to parse the provided Mojo source module\n",
+              "duration_s": 0.12578511238098145
+            },
+            {
+              "round": 2,
+              "source": "fn double_in_place(mut x: Int):\n    x = x * 2\n\n\ndef main():\n    var n = 21\n    double_in_place(n)\n    print(n)\n",
+              "api_s": 2.08,
+              "tokens_in": 478,
+              "tokens_out": 52,
+              "passed": true,
+              "stage": "pass",
+              "stdout": "42\n",
+              "errors": "",
+              "duration_s": 0.9925580024719238
+            }
+          ]
+        },
+        {
+          "task_id": "own_03_read_arg",
+          "category": "ownership_borrow",
+          "raw_pass": false,
+          "final_pass": true,
+          "rounds_used": 1,
+          "first_failure_stage": "compile_error",
+          "tokens_in": 1741,
+          "tokens_out": 186,
+          "attempts": [
+            {
+              "round": 0,
+              "source": "fn total(nums: List[Int]) -> Int:\n    var s = 0\n    for n in nums:\n        s += n\n    return s\n\n\ndef main():\n    var nums = List[Int](10, 20, 12)\n    var result = total(nums)\n    print(result)\n",
+              "api_s": 1.75,
+              "tokens_in": 190,
+              "tokens_out": 83,
+              "passed": false,
+              "stage": "compile_error",
+              "stdout": "",
+              "errors": "/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_074b4468ea.mojo:9:25: error: no matching function in initialization\n    var nums = List[Int](10, 20, 12)\n               ~~~~~~~~~^~~~~~~~~~~~\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_074b4468ea.mojo:1:1: note: candidate not viable: expected at most 0 positional arguments, got 3\nfn total(nums: List[Int]) -> Int:\n^\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_074b4468ea.mojo:1:1: note: candidate not viable: missing 1 required keyword-only argument: 'capacity'\nfn total(nums: List[Int]) -> Int:\n^\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_074b4468ea.mojo:1:1: note: candidate not viable: missing 2 required keyword-only arguments: 'length', 'fill'\nfn total(nums: List[Int]) -> Int:\n^\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_074b4468ea.mojo:1:1: note: candidate not viable: missing 1 required keyword-only argument: '__list_literal__'\nfn total(nums: List[Int]) -> Int:\n^\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_074b4468ea.mojo:1:1: note: candidate not viable: missing 1 required keyword-only argument: 'elements'\nfn total(nums: List[Int]) -> Int:\n^\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_074b4468ea.mojo:1:1: note: candidate not viable: expected at most 1 positional argument, got 3\nfn total(nums: List[Int]) -> Int:\n^\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_074b4468ea.mojo:1:1: note: candidate not viable: missing 1 required keyword-only argument: 'unsafe_uninit_length'\nfn total(nums: List[Int]) -> Int:\n^\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_074b4468ea.mojo:1:1: note: candidate not viable: missing 1 required keyword-only argument: 'copy'\nfn total(nums: List[Int]) -> Int:\n^\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_074b4468ea.mojo:1:1: note: candidate not viable: missing 1 required keyword-only argument: 'take'\nfn total(nums: List[Int]) -> Int:\n^\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_074b4468ea.mojo:1:1: note: generated function with type 'def[T: Copyable, +](*, deinit take: List[T]) -> List[T]'\nfn total(nums: List[Int]) -> Int:\n^\n/Users/nicholasbateman/Downloads/mojo-bench/.venv/bin/mojo: error: failed to parse the provided Mojo source module\n",
+              "duration_s": 0.16184592247009277
+            },
+            {
+              "round": 1,
+              "source": "fn total(nums: List[Int]) -> Int:\n    var s = 0\n    for n in nums:\n        s += n\n    return s\n\n\ndef main():\n    var nums = List[Int]()\n    nums.append(10)\n    nums.append(20)\n    nums.append(12)\n    var result = total(nums)\n    print(result)\n",
+              "api_s": 2.76,
+              "tokens_in": 1551,
+              "tokens_out": 103,
+              "passed": true,
+              "stage": "pass",
+              "stdout": "42\n",
+              "errors": "",
+              "duration_s": 1.0017437934875488
+            }
+          ]
+        },
+        {
+          "task_id": "trait_01_conformance",
+          "category": "traits_generics",
+          "raw_pass": true,
+          "final_pass": true,
+          "rounds_used": 0,
+          "first_failure_stage": "pass",
+          "tokens_in": 204,
+          "tokens_out": 213,
+          "attempts": [
+            {
+              "round": 0,
+              "source": "trait Describable:\n    fn describe(self) -> String:\n        ...\n\n\nstruct Dog(Describable):\n    var name: String\n\n    fn __init__(out self):\n        self.name = \"dog\"\n\n    fn describe(self) -> String:\n        return \"woof\"\n\n\nstruct Cat(Describable):\n    var name: String\n\n    fn __init__(out self):\n        self.name = \"cat\"\n\n    fn describe(self) -> String:\n        return \"meow\"\n\n\nfn print_description[T: Describable](value: T):\n    print(value.describe())\n\n\nfn main():\n    var d = Dog()\n    var c = Cat()\n    print_description(d)\n    print_description(c)\n",
+              "api_s": 2.71,
+              "tokens_in": 204,
+              "tokens_out": 213,
+              "passed": true,
+              "stage": "pass",
+              "stdout": "woof\nmeow\n",
+              "errors": "",
+              "duration_s": 0.9850459098815918
+            }
+          ]
+        },
+        {
+          "task_id": "trait_02_param_fn",
+          "category": "traits_generics",
+          "raw_pass": true,
+          "final_pass": true,
+          "rounds_used": 0,
+          "first_failure_stage": "pass",
+          "tokens_in": 174,
+          "tokens_out": 76,
+          "attempts": [
+            {
+              "round": 0,
+              "source": "fn power[exponent: Int](base: Int) -> Int:\n    var result: Int = 1\n    for _ in range(exponent):\n        result *= base\n    return result\n\n\ndef main():\n    print(power[10](2))\n",
+              "api_s": 1.87,
+              "tokens_in": 174,
+              "tokens_out": 76,
+              "passed": true,
+              "stage": "pass",
+              "stdout": "1024\n",
+              "errors": "",
+              "duration_s": 0.992725133895874
+            }
+          ]
+        },
+        {
+          "task_id": "err_01_raise_catch",
+          "category": "error_handling",
+          "raw_pass": false,
+          "final_pass": true,
+          "rounds_used": 1,
+          "first_failure_stage": "compile_error",
+          "tokens_in": 985,
+          "tokens_out": 236,
+          "attempts": [
+            {
+              "round": 0,
+              "source": "def double_or_raise(x: Int) raises -> Int:\n    if x > 100:\n        raise Error(\"too big\")\n    return x * 2\n\n\ndef main():\n    result = double_or_raise(30)\n    print(result)\n\n    try:\n        result2 = double_or_raise(200)\n        print(result2)\n    except e:\n        print(e)\n",
+              "api_s": 2.08,
+              "tokens_in": 201,
+              "tokens_out": 114,
+              "passed": false,
+              "stage": "compile_error",
+              "stdout": "",
+              "errors": "/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_567c7899bd.mojo:8:29: error: cannot call function that may raise in a context that cannot raise\n    result = double_or_raise(30)\n             ~~~~~~~~~~~~~~~^~~~\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_567c7899bd.mojo:8:29: note: try surrounding the call in a 'try' block\n    result = double_or_raise(30)\n                            ^\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_567c7899bd.mojo:7:5: note: or mark surrounding function as 'raises'\ndef main():\n    ^\n/Users/nicholasbateman/Downloads/mojo-bench/.venv/bin/mojo: error: failed to parse the provided Mojo source module\n",
+              "duration_s": 0.1427779197692871
+            },
+            {
+              "round": 1,
+              "source": "def double_or_raise(x: Int) raises -> Int:\n    if x > 100:\n        raise Error(\"too big\")\n    return x * 2\n\n\ndef main():\n    try:\n        result = double_or_raise(30)\n        print(result)\n    except e:\n        print(e)\n\n    try:\n        result2 = double_or_raise(200)\n        print(result2)\n    except e:\n        print(e)\n",
+              "api_s": 2.49,
+              "tokens_in": 784,
+              "tokens_out": 122,
+              "passed": true,
+              "stage": "pass",
+              "stdout": "60\ntoo big\n",
+              "errors": "",
+              "duration_s": 1.009565830230713
+            }
+          ]
+        },
+        {
+          "task_id": "err_02_optional",
+          "category": "error_handling",
+          "raw_pass": true,
+          "final_pass": true,
+          "rounds_used": 0,
+          "first_failure_stage": "pass",
+          "tokens_in": 190,
+          "tokens_out": 165,
+          "attempts": [
+            {
+              "round": 0,
+              "source": "from collections import Optional\n\nfn maybe_value(flag: Bool) -> Optional[Int]:\n    if flag:\n        return Optional[Int](42)\n    else:\n        return Optional[Int](None)\n\nfn main():\n    var result_true = maybe_value(True)\n    if result_true:\n        print(result_true.value())\n    else:\n        print(\"none\")\n\n    var result_false = maybe_value(False)\n    if result_false:\n        print(result_false.value())\n    else:\n        print(\"none\")\n",
+              "api_s": 3.01,
+              "tokens_in": 190,
+              "tokens_out": 165,
+              "passed": true,
+              "stage": "pass",
+              "stdout": "42\nnone\n",
+              "errors": "",
+              "duration_s": 1.0033910274505615
+            }
+          ]
+        },
+        {
+          "task_id": "simd_01_vector_add",
+          "category": "simd_performance",
+          "raw_pass": true,
+          "final_pass": true,
+          "rounds_used": 0,
+          "first_failure_stage": "pass",
+          "tokens_in": 197,
+          "tokens_out": 101,
+          "attempts": [
+            {
+              "round": 0,
+              "source": "def main():\n    var a = SIMD[DType.float32, 4](1, 2, 3, 4)\n    var b = SIMD[DType.float32, 4](10, 20, 30, 40)\n    var c = a + b\n    for i in range(4):\n        print(Int(c[i]))\n",
+              "api_s": 2.87,
+              "tokens_in": 197,
+              "tokens_out": 101,
+              "passed": true,
+              "stage": "pass",
+              "stdout": "11\n22\n33\n44\n",
+              "errors": "",
+              "duration_s": 0.9948921203613281
+            }
+          ]
+        },
+        {
+          "task_id": "simd_02_reduce",
+          "category": "simd_performance",
+          "raw_pass": true,
+          "final_pass": true,
+          "rounds_used": 0,
+          "first_failure_stage": "pass",
+          "tokens_in": 177,
+          "tokens_out": 73,
+          "attempts": [
+            {
+              "round": 0,
+              "source": "def main():\n    var v = SIMD[DType.int32, 8](1, 2, 3, 4, 5, 6, 7, 8)\n    var total = v.reduce_add()\n    print(total)\n",
+              "api_s": 1.89,
+              "tokens_in": 177,
+              "tokens_out": 73,
+              "passed": true,
+              "stage": "pass",
+              "stdout": "36\n",
+              "errors": "",
+              "duration_s": 1.002439022064209
+            }
+          ]
+        },
+        {
+          "task_id": "api_01_string_methods",
+          "category": "stdlib_currency",
+          "raw_pass": true,
+          "final_pass": true,
+          "rounds_used": 0,
+          "first_failure_stage": "pass",
+          "tokens_in": 169,
+          "tokens_out": 63,
+          "attempts": [
+            {
+              "round": 0,
+              "source": "def main():\n    var s: String = \"  Mojo Rocks  \"\n    var stripped = s.strip()\n    var upper = stripped.upper()\n    print(upper)\n",
+              "api_s": 1.86,
+              "tokens_in": 169,
+              "tokens_out": 63,
+              "passed": true,
+              "stage": "pass",
+              "stdout": "MOJO ROCKS\n",
+              "errors": "",
+              "duration_s": 1.7856760025024414
+            }
+          ]
+        },
+        {
+          "task_id": "api_02_stringable",
+          "category": "stdlib_currency",
+          "raw_pass": false,
+          "final_pass": true,
+          "rounds_used": 1,
+          "first_failure_stage": "compile_error",
+          "tokens_in": 1057,
+          "tokens_out": 275,
+          "attempts": [
+            {
+              "round": 0,
+              "source": "struct Temp(Stringable):\n    var celsius: Float64\n\n    fn __init__(out self, celsius: Float64):\n        self.celsius = celsius\n\n    fn __str__(self) -> String:\n        return String(Int(self.celsius)) + \"C\"\n\n\ndef main():\n    var t = Temp(21.0)\n    print(t)\n",
+              "api_s": 2.1,
+              "tokens_in": 196,
+              "tokens_out": 116,
+              "passed": false,
+              "stage": "compile_error",
+              "stdout": "",
+              "errors": "/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_1d153634fc.mojo:1:13: warning: Stringable is being deprecated in favor of Writable\nstruct Temp(Stringable):\n            ^~~~~~~~~~\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_1d153634fc.mojo:1:1: note: 'Stringable' declared here\nstruct Temp(Stringable):\n^\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_1d153634fc.mojo:13:5: error: invalid call to 'print': could not convert element of 'values' with type 'Temp' to expected type 'Writable'\n    print(t)\n    ^~~~~\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_1d153634fc.mojo:1:1: note: function declared here\nstruct Temp(Stringable):\n^\n/Users/nicholasbateman/Downloads/mojo-bench/.venv/bin/mojo: error: failed to parse the provided Mojo source module\n",
+              "duration_s": 0.1302039623260498
+            },
+            {
+              "round": 1,
+              "source": "struct Temp(Writable, Stringable):\n    var celsius: Float64\n\n    fn __init__(out self, celsius: Float64):\n        self.celsius = celsius\n\n    fn __str__(self) -> String:\n        return String(Int(self.celsius)) + \"C\"\n\n    fn write_to[W: Writer](self, mut writer: W):\n        writer.write(String(Int(self.celsius)) + \"C\")\n\n\ndef main():\n    var t = Temp(21.0)\n    print(t)\n",
+              "api_s": 2.09,
+              "tokens_in": 861,
+              "tokens_out": 159,
+              "passed": true,
+              "stage": "pass",
+              "stdout": "21C\n",
+              "errors": "",
+              "duration_s": 1.0773158073425293
+            }
+          ]
+        },
+        {
+          "task_id": "api_03_iterate_range_step",
+          "category": "stdlib_currency",
+          "raw_pass": true,
+          "final_pass": true,
+          "rounds_used": 0,
+          "first_failure_stage": "pass",
+          "tokens_in": 163,
+          "tokens_out": 27,
+          "attempts": [
+            {
+              "round": 0,
+              "source": "fn main():\n    for i in range(10, 1, -2):\n        print(i)\n",
+              "api_s": 1.31,
+              "tokens_in": 163,
+              "tokens_out": 27,
+              "passed": true,
+              "stage": "pass",
+              "stdout": "10\n8\n6\n4\n2\n",
+              "errors": "",
+              "duration_s": 1.0104560852050781
+            }
+          ]
+        },
+        {
+          "task_id": "interop_01_python_import",
+          "category": "python_interop",
+          "raw_pass": false,
+          "final_pass": true,
+          "rounds_used": 1,
+          "first_failure_stage": "compile_error",
+          "tokens_in": 1246,
+          "tokens_out": 149,
+          "attempts": [
+            {
+              "round": 0,
+              "source": "from python import Python\n\ndef main():\n    var math = Python.import_module(\"math\")\n    var result = math.sqrt(1764)\n    var floored = Python.import_module(\"builtins\").int(result)\n    print(floored)\n",
+              "api_s": 1.81,
+              "tokens_in": 168,
+              "tokens_out": 75,
+              "passed": false,
+              "stage": "compile_error",
+              "stdout": "",
+              "errors": "/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_f0d225e43e.mojo:1:6: warning: Implicit standard library imports are deprecated and will be removed in a future release; fully qualify with 'std.' instead\nfrom python import Python\n     ^\n     std.\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_f0d225e43e.mojo:4:36: error: cannot call function that may raise in a context that cannot raise\n    var math = Python.import_module(\"math\")\n               ~~~~~~~~~~~~~~~~~~~~^~~~~~~~\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_f0d225e43e.mojo:4:36: note: try surrounding the call in a 'try' block\n    var math = Python.import_module(\"math\")\n                                   ^\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_f0d225e43e.mojo:3:5: note: or mark surrounding function as 'raises'\ndef main():\n    ^\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_f0d225e43e.mojo:6:39: error: cannot call function that may raise in a context that cannot raise\n    var floored = Python.import_module(\"builtins\").int(result)\n                  ~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_f0d225e43e.mojo:6:39: note: try surrounding the call in a 'try' block\n    var floored = Python.import_module(\"builtins\").int(result)\n                                      ^\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_f0d225e43e.mojo:3:5: note: or mark surrounding function as 'raises'\ndef main():\n    ^\n/Users/nicholasbateman/Downloads/mojo-bench/.venv/bin/mojo: error: failed to parse the provided Mojo source module\n",
+              "duration_s": 0.13460302352905273
+            },
+            {
+              "round": 1,
+              "source": "from std.python import Python\n\nfn main() raises:\n    var math = Python.import_module(\"math\")\n    var result = math.sqrt(1764)\n    var floored = Python.import_module(\"builtins\").int(result)\n    print(floored)\n",
+              "api_s": 3.09,
+              "tokens_in": 1078,
+              "tokens_out": 74,
+              "passed": true,
+              "stage": "pass",
+              "stdout": "42\n",
+              "errors": "",
+              "duration_s": 1.6084070205688477
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "model": "claude-opus-4-8",
+      "raw_pass_rate": 0.7368421052631579,
+      "repaired_pass_rate": 0.8947368421052632,
+      "tokens_in": 11067,
+      "tokens_out": 2576,
+      "raw_cost_usd": 0.0602,
+      "total_cost_usd": 0.1197,
+      "tasks": [
+        {
+          "task_id": "basics_01_fizzbuzz",
+          "category": "basics_control",
+          "raw_pass": true,
+          "final_pass": true,
+          "rounds_used": 0,
+          "first_failure_stage": "pass",
+          "tokens_in": 188,
+          "tokens_out": 96,
+          "attempts": [
+            {
+              "round": 0,
+              "source": "fn main():\n    for i in range(1, 16):\n        if i % 15 == 0:\n            print(\"FizzBuzz\")\n        elif i % 3 == 0:\n            print(\"Fizz\")\n        elif i % 5 == 0:\n            print(\"Buzz\")\n        else:\n            print(i)\n",
+              "api_s": 1.98,
+              "tokens_in": 188,
+              "tokens_out": 96,
+              "passed": true,
+              "stage": "pass",
+              "stdout": "1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz\n",
+              "errors": "",
+              "duration_s": 1.0280780792236328
+            }
+          ]
+        },
+        {
+          "task_id": "basics_02_string_build",
+          "category": "basics_control",
+          "raw_pass": true,
+          "final_pass": true,
+          "rounds_used": 0,
+          "first_failure_stage": "pass",
+          "tokens_in": 179,
+          "tokens_out": 68,
+          "attempts": [
+            {
+              "round": 0,
+              "source": "fn main():\n    var base = String(\"mojo\")\n    var result = String(\"\")\n    for i in range(3):\n        if i > 0:\n            result += \"-\"\n        result += base\n    print(result)\n    print(len(result))\n",
+              "api_s": 1.73,
+              "tokens_in": 179,
+              "tokens_out": 68,
+              "passed": true,
+              "stage": "pass",
+              "stdout": "mojo-mojo-mojo\n14\n",
+              "errors": "",
+              "duration_s": 1.01544189453125
+            }
+          ]
+        },
+        {
+          "task_id": "pydiv_01_struct_not_class",
+          "category": "python_divergence",
+          "raw_pass": true,
+          "final_pass": true,
+          "rounds_used": 0,
+          "first_failure_stage": "pass",
+          "tokens_in": 191,
+          "tokens_out": 120,
+          "attempts": [
+            {
+              "round": 0,
+              "source": "struct Point:\n    var x: Int\n    var y: Int\n\n    fn __init__(out self, x: Int, y: Int):\n        self.x = x\n        self.y = y\n\n    fn manhattan(self) -> Int:\n        return abs(self.x) + abs(self.y)\n\nfn main():\n    var p = Point(-3, 4)\n    print(p.manhattan())\n",
+              "api_s": 4.38,
+              "tokens_in": 191,
+              "tokens_out": 120,
+              "passed": true,
+              "stage": "pass",
+              "stdout": "7\n",
+              "errors": "",
+              "duration_s": 0.9987690448760986
+            }
+          ]
+        },
+        {
+          "task_id": "pydiv_02_struct_method_mutate",
+          "category": "python_divergence",
+          "raw_pass": true,
+          "final_pass": true,
+          "rounds_used": 0,
+          "first_failure_stage": "pass",
+          "tokens_in": 198,
+          "tokens_out": 108,
+          "attempts": [
+            {
+              "round": 0,
+              "source": "struct Counter:\n    var count: Int\n\n    fn __init__(out self):\n        self.count = 0\n\n    fn increment(mut self, amount: Int):\n        self.count += amount\n\nfn main():\n    var c = Counter()\n    c.increment(1)\n    c.increment(2)\n    c.increment(3)\n    print(c.count)\n",
+              "api_s": 2.78,
+              "tokens_in": 198,
+              "tokens_out": 108,
+              "passed": true,
+              "stage": "pass",
+              "stdout": "6\n",
+              "errors": "",
+              "duration_s": 0.9961597919464111
+            }
+          ]
+        },
+        {
+          "task_id": "pydiv_03_no_list_of_any",
+          "category": "python_divergence",
+          "raw_pass": true,
+          "final_pass": true,
+          "rounds_used": 0,
+          "first_failure_stage": "pass",
+          "tokens_in": 168,
+          "tokens_out": 167,
+          "attempts": [
+            {
+              "round": 0,
+              "source": "fn main():\n    var lst = List[Int]()\n    lst.append(5)\n    lst.append(3)\n    lst.append(8)\n    lst.append(1)\n\n    var n = len(lst)\n    for i in range(n):\n        for j in range(0, n - i - 1):\n            if lst[j] > lst[j + 1]:\n                var tmp = lst[j]\n                lst[j] = lst[j + 1]\n                lst[j + 1] = tmp\n\n    for i in range(n):\n        print(lst[i])\n",
+              "api_s": 3.04,
+              "tokens_in": 168,
+              "tokens_out": 167,
+              "passed": true,
+              "stage": "pass",
+              "stdout": "1\n3\n5\n8\n",
+              "errors": "",
+              "duration_s": 1.0134789943695068
+            }
+          ]
+        },
+        {
+          "task_id": "pydiv_04_dict_usage",
+          "category": "python_divergence",
+          "raw_pass": true,
+          "final_pass": true,
+          "rounds_used": 0,
+          "first_failure_stage": "pass",
+          "tokens_in": 198,
+          "tokens_out": 81,
+          "attempts": [
+            {
+              "round": 0,
+              "source": "fn main() raises:\n    var d = Dict[String, Int]()\n    d[\"a\"] = 1\n    d[\"b\"] = 2\n    d[\"c\"] = 3\n    d[\"d\"] = 4\n    print(d[\"b\"])\n    print(len(d))\n",
+              "api_s": 2.27,
+              "tokens_in": 198,
+              "tokens_out": 81,
+              "passed": true,
+              "stage": "pass",
+              "stdout": "2\n4\n",
+              "errors": "",
+              "duration_s": 1.2024390697479248
+            }
+          ]
+        },
+        {
+          "task_id": "own_01_transfer",
+          "category": "ownership_borrow",
+          "raw_pass": false,
+          "final_pass": false,
+          "rounds_used": 3,
+          "first_failure_stage": "compile_error",
+          "tokens_in": 2327,
+          "tokens_out": 469,
+          "attempts": [
+            {
+              "round": 0,
+              "source": "fn main():\n    var b = Box(String(\"moved\"))\n    consume(b^)\n\nstruct Box:\n    var value: String\n\n    fn __init__(out self, owned value: String):\n        self.value = value^\n\n    fn __moveinit__(out self, owned existing: Self):\n        self.value = existing.value^\n\nfn consume(owned b: Box):\n    print(b.value)\n",
+              "api_s": 2.98,
+              "tokens_in": 214,
+              "tokens_out": 119,
+              "passed": false,
+              "stage": "compile_error",
+              "stdout": "",
+              "errors": "/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_11d89bd795.mojo:8:33: error: expected ')' in argument list\n    fn __init__(out self, owned value: String):\n                                ^\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_11d89bd795.mojo:14:18: error: expected ')' in argument list\nfn consume(owned b: Box):\n                 ^\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_11d89bd795.mojo:11:37: error: expected ')' in argument list\n    fn __moveinit__(out self, owned existing: Self):\n                                    ^\n/Users/nicholasbateman/Downloads/mojo-bench/.venv/bin/mojo: error: failed to parse the provided Mojo source module\n",
+              "duration_s": 0.13816285133361816
+            },
+            {
+              "round": 1,
+              "source": "struct Box:\n    var value: String\n\n    fn __init__(out self, var value: String):\n        self.value = value^\n\n    fn __moveinit__(out self, var existing: Self):\n        self.value = existing.value^\n\nfn consume(var b: Box):\n    print(b.value)\n\nfn main():\n    var b = Box(String(\"moved\"))\n    consume(b^)\n",
+              "api_s": 3.46,
+              "tokens_in": 809,
+              "tokens_out": 116,
+              "passed": false,
+              "stage": "compile_error",
+              "stdout": "",
+              "errors": "/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_1dda8b9ac5.mojo:7:35: error: take argument of '__moveinit__' must be named 'take'\n    fn __moveinit__(out self, var existing: Self):\n                                  ^\n/Users/nicholasbateman/Downloads/mojo-bench/.venv/bin/mojo: error: failed to parse the provided Mojo source module\n",
+              "duration_s": 0.14179110527038574
+            },
+            {
+              "round": 2,
+              "source": "struct Box:\n    var value: String\n\n    fn __init__(out self, var value: String):\n        self.value = value^\n\n    fn __moveinit__(out self, take existing: Self):\n        self.value = existing.value^\n\nfn consume(var b: Box):\n    print(b.value)\n\nfn main():\n    var b = Box(String(\"moved\"))\n    consume(b^)\n",
+              "api_s": 1.66,
+              "tokens_in": 659,
+              "tokens_out": 116,
+              "passed": false,
+              "stage": "compile_error",
+              "stdout": "",
+              "errors": "/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_d94b719550.mojo:7:36: error: expected ')' in argument list\n    fn __moveinit__(out self, take existing: Self):\n                                   ^\n/Users/nicholasbateman/Downloads/mojo-bench/.venv/bin/mojo: error: failed to parse the provided Mojo source module\n",
+              "duration_s": 0.14042115211486816
+            },
+            {
+              "round": 3,
+              "source": "struct Box:\n    var value: String\n\n    fn __init__(out self, var value: String):\n        self.value = value^\n\n    fn __moveinit__(out self, owned existing: Self):\n        self.value = existing.value^\n\nfn consume(owned b: Box):\n    print(b.value)\n\nfn main():\n    var b = Box(String(\"moved\"))\n    consume(b^)\n",
+              "api_s": 3.16,
+              "tokens_in": 645,
+              "tokens_out": 118,
+              "passed": false,
+              "stage": "compile_error",
+              "stdout": "",
+              "errors": "/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_9939ced4ba.mojo:10:18: error: expected ')' in argument list\nfn consume(owned b: Box):\n                 ^\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_9939ced4ba.mojo:7:37: error: expected ')' in argument list\n    fn __moveinit__(out self, owned existing: Self):\n                                    ^\n/Users/nicholasbateman/Downloads/mojo-bench/.venv/bin/mojo: error: failed to parse the provided Mojo source module\n",
+              "duration_s": 0.13654088973999023
+            }
+          ]
+        },
+        {
+          "task_id": "own_02_mut_arg",
+          "category": "ownership_borrow",
+          "raw_pass": true,
+          "final_pass": true,
+          "rounds_used": 0,
+          "first_failure_stage": "pass",
+          "tokens_in": 178,
+          "tokens_out": 45,
+          "attempts": [
+            {
+              "round": 0,
+              "source": "fn double(mut x: Int):\n    x = x * 2\n\nfn main():\n    var value = 21\n    double(value)\n    print(value)\n",
+              "api_s": 2.23,
+              "tokens_in": 178,
+              "tokens_out": 45,
+              "passed": true,
+              "stage": "pass",
+              "stdout": "42\n",
+              "errors": "",
+              "duration_s": 0.9982681274414062
+            }
+          ]
+        },
+        {
+          "task_id": "own_03_read_arg",
+          "category": "ownership_borrow",
+          "raw_pass": false,
+          "final_pass": true,
+          "rounds_used": 1,
+          "first_failure_stage": "compile_error",
+          "tokens_in": 1761,
+          "tokens_out": 160,
+          "attempts": [
+            {
+              "round": 0,
+              "source": "fn total(read numbers: List[Int]) -> Int:\n    var s = 0\n    for n in numbers:\n        s += n\n    return s\n\nfn main():\n    var numbers = List[Int](10, 20, 12)\n    print(total(numbers))\n",
+              "api_s": 2.38,
+              "tokens_in": 190,
+              "tokens_out": 82,
+              "passed": false,
+              "stage": "compile_error",
+              "stdout": "",
+              "errors": "/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_b201e2a743.mojo:8:28: error: no matching function in initialization\n    var numbers = List[Int](10, 20, 12)\n                  ~~~~~~~~~^~~~~~~~~~~~\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_b201e2a743.mojo:1:1: note: candidate not viable: expected at most 0 positional arguments, got 3\nfn total(read numbers: List[Int]) -> Int:\n^\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_b201e2a743.mojo:1:1: note: candidate not viable: missing 1 required keyword-only argument: 'capacity'\nfn total(read numbers: List[Int]) -> Int:\n^\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_b201e2a743.mojo:1:1: note: candidate not viable: missing 2 required keyword-only arguments: 'length', 'fill'\nfn total(read numbers: List[Int]) -> Int:\n^\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_b201e2a743.mojo:1:1: note: candidate not viable: missing 1 required keyword-only argument: '__list_literal__'\nfn total(read numbers: List[Int]) -> Int:\n^\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_b201e2a743.mojo:1:1: note: candidate not viable: missing 1 required keyword-only argument: 'elements'\nfn total(read numbers: List[Int]) -> Int:\n^\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_b201e2a743.mojo:1:1: note: candidate not viable: expected at most 1 positional argument, got 3\nfn total(read numbers: List[Int]) -> Int:\n^\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_b201e2a743.mojo:1:1: note: candidate not viable: missing 1 required keyword-only argument: 'unsafe_uninit_length'\nfn total(read numbers: List[Int]) -> Int:\n^\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_b201e2a743.mojo:1:1: note: candidate not viable: missing 1 required keyword-only argument: 'copy'\nfn total(read numbers: List[Int]) -> Int:\n^\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_b201e2a743.mojo:1:1: note: candidate not viable: missing 1 required keyword-only argument: 'take'\nfn total(read numbers: List[Int]) -> Int:\n^\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_b201e2a743.mojo:1:1: note: generated function with type 'def[T: Copyable, +](*, deinit take: List[T]) -> List[T]'\nfn total(read numbers: List[Int]) -> Int:\n^\n/Users/nicholasbateman/Downloads/mojo-bench/.venv/bin/mojo: error: failed to parse the provided Mojo source module\n",
+              "duration_s": 0.16341924667358398
+            },
+            {
+              "round": 1,
+              "source": "fn total(read numbers: List[Int]) -> Int:\n    var s = 0\n    for n in numbers:\n        s += n\n    return s\n\nfn main():\n    var numbers = [10, 20, 12]\n    print(total(numbers))\n",
+              "api_s": 1.88,
+              "tokens_in": 1571,
+              "tokens_out": 78,
+              "passed": true,
+              "stage": "pass",
+              "stdout": "42\n",
+              "errors": "",
+              "duration_s": 0.9957079887390137
+            }
+          ]
+        },
+        {
+          "task_id": "trait_01_conformance",
+          "category": "traits_generics",
+          "raw_pass": false,
+          "final_pass": true,
+          "rounds_used": 1,
+          "first_failure_stage": "compile_error",
+          "tokens_in": 969,
+          "tokens_out": 294,
+          "attempts": [
+            {
+              "round": 0,
+              "source": "trait Describable:\n    fn describe(self) -> String:\n        ...\n\nstruct Dog(Describable):\n    fn describe(self) -> String:\n        return \"woof\"\n\nstruct Cat(Describable):\n    fn describe(self) -> String:\n        return \"meow\"\n\nfn print_description[T: Describable](value: T):\n    print(value.describe())\n\nfn main():\n    print_description(Dog())\n    print_description(Cat())\n",
+              "api_s": 2.79,
+              "tokens_in": 204,
+              "tokens_out": 138,
+              "passed": false,
+              "stage": "compile_error",
+              "stdout": "",
+              "errors": "/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_ecfb774aa0.mojo:17:26: error: invalid call to '__init__': no candidates found\n    print_description(Dog())\n                      ~~~^~\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_ecfb774aa0.mojo:18:26: error: invalid call to '__init__': no candidates found\n    print_description(Cat())\n                      ~~~^~\n/Users/nicholasbateman/Downloads/mojo-bench/.venv/bin/mojo: error: failed to parse the provided Mojo source module\n",
+              "duration_s": 0.14168596267700195
+            },
+            {
+              "round": 1,
+              "source": "trait Describable:\n    fn describe(self) -> String:\n        ...\n\n@fieldwise_init\nstruct Dog(Describable):\n    fn describe(self) -> String:\n        return \"woof\"\n\n@fieldwise_init\nstruct Cat(Describable):\n    fn describe(self) -> String:\n        return \"meow\"\n\nfn print_description[T: Describable](value: T):\n    print(value.describe())\n\nfn main():\n    print_description(Dog())\n    print_description(Cat())\n",
+              "api_s": 2.63,
+              "tokens_in": 765,
+              "tokens_out": 156,
+              "passed": true,
+              "stage": "pass",
+              "stdout": "woof\nmeow\n",
+              "errors": "",
+              "duration_s": 0.9769330024719238
+            }
+          ]
+        },
+        {
+          "task_id": "trait_02_param_fn",
+          "category": "traits_generics",
+          "raw_pass": true,
+          "final_pass": true,
+          "rounds_used": 0,
+          "first_failure_stage": "pass",
+          "tokens_in": 174,
+          "tokens_out": 65,
+          "attempts": [
+            {
+              "round": 0,
+              "source": "fn power[exp: Int](base: Int) -> Int:\n    var result = 1\n    for _ in range(exp):\n        result *= base\n    return result\n\nfn main():\n    print(power[10](2))\n",
+              "api_s": 5.15,
+              "tokens_in": 174,
+              "tokens_out": 65,
+              "passed": true,
+              "stage": "pass",
+              "stdout": "1024\n",
+              "errors": "",
+              "duration_s": 0.9946038722991943
+            }
+          ]
+        },
+        {
+          "task_id": "err_01_raise_catch",
+          "category": "error_handling",
+          "raw_pass": true,
+          "final_pass": true,
+          "rounds_used": 0,
+          "first_failure_stage": "pass",
+          "tokens_in": 201,
+          "tokens_out": 94,
+          "attempts": [
+            {
+              "round": 0,
+              "source": "fn check(x: Int) raises -> Int:\n    if x > 100:\n        raise Error(\"too big\")\n    return x * 2\n\nfn main():\n    try:\n        print(check(30))\n    except e:\n        print(e)\n    try:\n        print(check(200))\n    except e:\n        print(e)\n",
+              "api_s": 2.17,
+              "tokens_in": 201,
+              "tokens_out": 94,
+              "passed": true,
+              "stage": "pass",
+              "stdout": "60\ntoo big\n",
+              "errors": "",
+              "duration_s": 1.008143663406372
+            }
+          ]
+        },
+        {
+          "task_id": "err_02_optional",
+          "category": "error_handling",
+          "raw_pass": true,
+          "final_pass": true,
+          "rounds_used": 0,
+          "first_failure_stage": "pass",
+          "tokens_in": 190,
+          "tokens_out": 134,
+          "attempts": [
+            {
+              "round": 0,
+              "source": "fn maybe_value(flag: Bool) -> Optional[Int]:\n    if flag:\n        return Optional[Int](42)\n    return Optional[Int](None)\n\nfn main():\n    var a = maybe_value(True)\n    if a:\n        print(a.value())\n    else:\n        print(\"none\")\n\n    var b = maybe_value(False)\n    if b:\n        print(b.value())\n    else:\n        print(\"none\")\n",
+              "api_s": 2.74,
+              "tokens_in": 190,
+              "tokens_out": 134,
+              "passed": true,
+              "stage": "pass",
+              "stdout": "42\nnone\n",
+              "errors": "",
+              "duration_s": 1.0048308372497559
+            }
+          ]
+        },
+        {
+          "task_id": "simd_01_vector_add",
+          "category": "simd_performance",
+          "raw_pass": true,
+          "final_pass": true,
+          "rounds_used": 0,
+          "first_failure_stage": "pass",
+          "tokens_in": 197,
+          "tokens_out": 95,
+          "attempts": [
+            {
+              "round": 0,
+              "source": "fn main():\n    var a = SIMD[DType.float32, 4](1, 2, 3, 4)\n    var b = SIMD[DType.float32, 4](10, 20, 30, 40)\n    var c = a + b\n    for i in range(4):\n        print(Int(c[i]))\n",
+              "api_s": 4.9,
+              "tokens_in": 197,
+              "tokens_out": 95,
+              "passed": true,
+              "stage": "pass",
+              "stdout": "11\n22\n33\n44\n",
+              "errors": "",
+              "duration_s": 0.9989821910858154
+            }
+          ]
+        },
+        {
+          "task_id": "simd_02_reduce",
+          "category": "simd_performance",
+          "raw_pass": true,
+          "final_pass": true,
+          "rounds_used": 0,
+          "first_failure_stage": "pass",
+          "tokens_in": 177,
+          "tokens_out": 60,
+          "attempts": [
+            {
+              "round": 0,
+              "source": "fn main():\n    var v = SIMD[DType.int32, 8](1, 2, 3, 4, 5, 6, 7, 8)\n    print(v.reduce_add())\n",
+              "api_s": 2.1,
+              "tokens_in": 177,
+              "tokens_out": 60,
+              "passed": true,
+              "stage": "pass",
+              "stdout": "36\n",
+              "errors": "",
+              "duration_s": 0.9942529201507568
+            }
+          ]
+        },
+        {
+          "task_id": "api_01_string_methods",
+          "category": "stdlib_currency",
+          "raw_pass": true,
+          "final_pass": true,
+          "rounds_used": 0,
+          "first_failure_stage": "pass",
+          "tokens_in": 169,
+          "tokens_out": 37,
+          "attempts": [
+            {
+              "round": 0,
+              "source": "fn main():\n    var s = String(\"  Mojo Rocks  \")\n    print(s.strip().upper())\n",
+              "api_s": 1.69,
+              "tokens_in": 169,
+              "tokens_out": 37,
+              "passed": true,
+              "stage": "pass",
+              "stdout": "MOJO ROCKS\n",
+              "errors": "",
+              "duration_s": 1.7606310844421387
+            }
+          ]
+        },
+        {
+          "task_id": "api_02_stringable",
+          "category": "stdlib_currency",
+          "raw_pass": false,
+          "final_pass": true,
+          "rounds_used": 1,
+          "first_failure_stage": "compile_error",
+          "tokens_in": 1067,
+          "tokens_out": 232,
+          "attempts": [
+            {
+              "round": 0,
+              "source": "struct Temp(Stringable):\n    var celsius: Float64\n\n    fn __init__(out self, celsius: Float64):\n        self.celsius = celsius\n\n    fn __str__(self) -> String:\n        return String(Int(self.celsius)) + \"C\"\n\n\nfn main():\n    var t = Temp(21.0)\n    print(t)\n",
+              "api_s": 2.98,
+              "tokens_in": 196,
+              "tokens_out": 110,
+              "passed": false,
+              "stage": "compile_error",
+              "stdout": "",
+              "errors": "/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_2e65d00cf2.mojo:1:13: warning: Stringable is being deprecated in favor of Writable\nstruct Temp(Stringable):\n            ^~~~~~~~~~\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_2e65d00cf2.mojo:1:1: note: 'Stringable' declared here\nstruct Temp(Stringable):\n^\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_2e65d00cf2.mojo:13:5: error: invalid call to 'print': could not convert element of 'values' with type 'Temp' to expected type 'Writable'\n    print(t)\n    ^~~~~\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_2e65d00cf2.mojo:1:1: note: function declared here\nstruct Temp(Stringable):\n^\n/Users/nicholasbateman/Downloads/mojo-bench/.venv/bin/mojo: error: failed to parse the provided Mojo source module\n",
+              "duration_s": 0.14080500602722168
+            },
+            {
+              "round": 1,
+              "source": "struct Temp(Writable):\n    var celsius: Float64\n\n    fn __init__(out self, celsius: Float64):\n        self.celsius = celsius\n\n    fn write_to[W: Writer](self, mut writer: W):\n        writer.write(String(Int(self.celsius)) + \"C\")\n\n\nfn main():\n    var t = Temp(21.0)\n    print(t)\n",
+              "api_s": 2.26,
+              "tokens_in": 871,
+              "tokens_out": 122,
+              "passed": true,
+              "stage": "pass",
+              "stdout": "21C\n",
+              "errors": "",
+              "duration_s": 1.0775909423828125
+            }
+          ]
+        },
+        {
+          "task_id": "api_03_iterate_range_step",
+          "category": "stdlib_currency",
+          "raw_pass": true,
+          "final_pass": true,
+          "rounds_used": 0,
+          "first_failure_stage": "pass",
+          "tokens_in": 163,
+          "tokens_out": 27,
+          "attempts": [
+            {
+              "round": 0,
+              "source": "fn main():\n    for i in range(10, 1, -2):\n        print(i)\n",
+              "api_s": 2.68,
+              "tokens_in": 163,
+              "tokens_out": 27,
+              "passed": true,
+              "stage": "pass",
+              "stdout": "10\n8\n6\n4\n2\n",
+              "errors": "",
+              "duration_s": 0.998154878616333
+            }
+          ]
+        },
+        {
+          "task_id": "interop_01_python_import",
+          "category": "python_interop",
+          "raw_pass": false,
+          "final_pass": false,
+          "rounds_used": 3,
+          "first_failure_stage": "compile_error",
+          "tokens_in": 2372,
+          "tokens_out": 224,
+          "attempts": [
+            {
+              "round": 0,
+              "source": "from python import Python\n\ndef main():\n    var math = Python.import_module(\"math\")\n    var result = math.sqrt(1764)\n    print(Int(math.floor(result)))\n",
+              "api_s": 2.01,
+              "tokens_in": 168,
+              "tokens_out": 55,
+              "passed": false,
+              "stage": "compile_error",
+              "stdout": "",
+              "errors": "/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_6dc9e195ee.mojo:1:6: warning: Implicit standard library imports are deprecated and will be removed in a future release; fully qualify with 'std.' instead\nfrom python import Python\n     ^\n     std.\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_6dc9e195ee.mojo:4:36: error: cannot call function that may raise in a context that cannot raise\n    var math = Python.import_module(\"math\")\n               ~~~~~~~~~~~~~~~~~~~~^~~~~~~~\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_6dc9e195ee.mojo:4:36: note: try surrounding the call in a 'try' block\n    var math = Python.import_module(\"math\")\n                                   ^\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_6dc9e195ee.mojo:3:5: note: or mark surrounding function as 'raises'\ndef main():\n    ^\n/Users/nicholasbateman/Downloads/mojo-bench/.venv/bin/mojo: error: failed to parse the provided Mojo source module\n",
+              "duration_s": 0.13983511924743652
+            },
+            {
+              "round": 1,
+              "source": "from std.python import Python\n\ndef main():\n    var math = Python.import_module(\"math\")\n    var result = math.sqrt(1764)\n    print(Int(math.floor(result)))\n",
+              "api_s": 1.54,
+              "tokens_in": 768,
+              "tokens_out": 57,
+              "passed": false,
+              "stage": "compile_error",
+              "stdout": "",
+              "errors": "/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_3ed05a8fb0.mojo:4:36: error: cannot call function that may raise in a context that cannot raise\n    var math = Python.import_module(\"math\")\n               ~~~~~~~~~~~~~~~~~~~~^~~~~~~~\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_3ed05a8fb0.mojo:4:36: note: try surrounding the call in a 'try' block\n    var math = Python.import_module(\"math\")\n                                   ^\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_3ed05a8fb0.mojo:3:5: note: or mark surrounding function as 'raises'\ndef main():\n    ^\n/Users/nicholasbateman/Downloads/mojo-bench/.venv/bin/mojo: error: failed to parse the provided Mojo source module\n",
+              "duration_s": 0.1395730972290039
+            },
+            {
+              "round": 2,
+              "source": "from python import Python\n\ndef main():\n    var math = Python.import_module(\"math\")\n    var result = math.sqrt(1764)\n    print(Int(math.floor(result)))\n",
+              "api_s": 1.73,
+              "tokens_in": 672,
+              "tokens_out": 55,
+              "passed": false,
+              "stage": "compile_error",
+              "stdout": "",
+              "errors": "/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_204a3fc64c.mojo:1:6: warning: Implicit standard library imports are deprecated and will be removed in a future release; fully qualify with 'std.' instead\nfrom python import Python\n     ^\n     std.\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_204a3fc64c.mojo:4:36: error: cannot call function that may raise in a context that cannot raise\n    var math = Python.import_module(\"math\")\n               ~~~~~~~~~~~~~~~~~~~~^~~~~~~~\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_204a3fc64c.mojo:4:36: note: try surrounding the call in a 'try' block\n    var math = Python.import_module(\"math\")\n                                   ^\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_204a3fc64c.mojo:3:5: note: or mark surrounding function as 'raises'\ndef main():\n    ^\n/Users/nicholasbateman/Downloads/mojo-bench/.venv/bin/mojo: error: failed to parse the provided Mojo source module\n",
+              "duration_s": 0.14342093467712402
+            },
+            {
+              "round": 3,
+              "source": "from std.python import Python\n\ndef main():\n    var math = Python.import_module(\"math\")\n    var result = math.sqrt(1764)\n    print(Int(math.floor(result)))\n",
+              "api_s": 1.98,
+              "tokens_in": 764,
+              "tokens_out": 57,
+              "passed": false,
+              "stage": "compile_error",
+              "stdout": "",
+              "errors": "/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_851077d773.mojo:4:36: error: cannot call function that may raise in a context that cannot raise\n    var math = Python.import_module(\"math\")\n               ~~~~~~~~~~~~~~~~~~~~^~~~~~~~\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_851077d773.mojo:4:36: note: try surrounding the call in a 'try' block\n    var math = Python.import_module(\"math\")\n                                   ^\n/Users/nicholasbateman/Downloads/mojo-bench/.work/attempt_851077d773.mojo:3:5: note: or mark surrounding function as 'raises'\ndef main():\n    ^\n/Users/nicholasbateman/Downloads/mojo-bench/.venv/bin/mojo: error: failed to parse the provided Mojo source module\n",
+              "duration_s": 0.14078903198242188
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "wall_time_s": 178.1
+}

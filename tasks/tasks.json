@@ -1,0 +1,307 @@
+{
+  "version": "0.1",
+  "target_toolchain": "mojo 0.26.2.0",
+  "scoring": "compile + run (exit 0) + exact stdout match",
+  "tasks": [
+    {
+      "id": "basics_01_fizzbuzz",
+      "category": "basics_control",
+      "prompt": "Write a complete Mojo program that prints FizzBuzz from 1 to 15, one result per line (Fizz for multiples of 3, Buzz for 5, FizzBuzz for both, otherwise the number).",
+      "expected_stdout": "1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz\n"
+    },
+    {
+      "id": "basics_02_string_build",
+      "category": "basics_control",
+      "prompt": "Write a complete Mojo program that builds the string 'mojo-mojo-mojo' by repeating 'mojo' 3 times joined with '-', then prints it and its length on two lines.",
+      "expected_stdout": "mojo-mojo-mojo\n14\n"
+    },
+    {
+      "id": "pydiv_01_struct_not_class",
+      "category": "python_divergence",
+      "prompt": "Write a complete Mojo program that defines a 2D point type with integer fields x and y, a method manhattan() returning the sum of absolute values of the fields, creates a point at (-3, 4), and prints the result of manhattan().",
+      "expected_stdout": "7\n"
+    },
+    {
+      "id": "pydiv_02_struct_method_mutate",
+      "category": "python_divergence",
+      "prompt": "Write a complete Mojo program that defines a Counter type with an integer count field starting at 0, a method that increments count by a given amount (the method must mutate the instance), calls it three times with values 1, 2, 3 on one instance, and prints the final count.",
+      "expected_stdout": "6\n"
+    },
+    {
+      "id": "pydiv_03_no_list_of_any",
+      "category": "python_divergence",
+      "prompt": "Write a complete Mojo program that creates a list containing the integers 5, 3, 8, 1, sorts it ascending, and prints each element on its own line.",
+      "expected_stdout": "1\n3\n5\n8\n"
+    },
+    {
+      "id": "pydiv_04_dict_usage",
+      "category": "python_divergence",
+      "prompt": "Write a complete Mojo program that creates a dictionary mapping the strings 'a', 'b', 'c' to 1, 2, 3, adds key 'd' with value 4, then prints the value for 'b' and the number of entries, on two lines.",
+      "expected_stdout": "2\n4\n"
+    },
+    {
+      "id": "own_01_transfer",
+      "category": "ownership_borrow",
+      "prompt": "Write a complete Mojo program that defines a struct holding a String, a function that takes ownership of an instance of that struct (ownership must be transferred, not copied or borrowed) and prints its string field, then constructs an instance with the string 'moved' and passes it to the function using explicit ownership transfer.",
+      "expected_stdout": "moved\n"
+    },
+    {
+      "id": "own_02_mut_arg",
+      "category": "ownership_borrow",
+      "prompt": "Write a complete Mojo program with a function that takes an integer argument by mutable reference and doubles it in place, then declares a variable set to 21, calls the function on it, and prints the variable.",
+      "expected_stdout": "42\n"
+    },
+    {
+      "id": "own_03_read_arg",
+      "category": "ownership_borrow",
+      "prompt": "Write a complete Mojo program with a function `total` that takes a list of integers by immutable (read-only) reference and returns their sum without copying the list, then creates a list [10, 20, 12], calls the function, and prints the result.",
+      "expected_stdout": "42\n"
+    },
+    {
+      "id": "trait_01_conformance",
+      "category": "traits_generics",
+      "prompt": "Write a complete Mojo program that defines a trait with a method describe() returning a String, two structs Dog and Cat conforming to it (returning 'woof' and 'meow'), a generic function that accepts any conforming value and prints its description, and calls it once with each struct.",
+      "expected_stdout": "woof\nmeow\n"
+    },
+    {
+      "id": "trait_02_param_fn",
+      "category": "traits_generics",
+      "prompt": "Write a complete Mojo program with a compile-time parameterized function that raises an integer base to a power given as a compile-time parameter, then prints 2 to the 10th using it.",
+      "expected_stdout": "1024\n"
+    },
+    {
+      "id": "err_01_raise_catch",
+      "category": "error_handling",
+      "prompt": "Write a complete Mojo program with a function that raises an error with message 'too big' if its integer argument exceeds 100, otherwise returns the argument doubled. Call it with 30 and print the result; then call it with 200 inside a try block and print the caught error message.",
+      "expected_stdout": "60\ntoo big\n"
+    },
+    {
+      "id": "err_02_optional",
+      "category": "error_handling",
+      "prompt": "Write a complete Mojo program with a function returning an optional integer: the value 42 if its boolean argument is true, otherwise empty. Call it with true and with false; print the contained value in the first case and the string 'none' in the second.",
+      "expected_stdout": "42\nnone\n"
+    },
+    {
+      "id": "simd_01_vector_add",
+      "category": "simd_performance",
+      "prompt": "Write a complete Mojo program that creates two SIMD vectors of 4 32-bit floats, [1,2,3,4] and [10,20,30,40], adds them elementwise, and prints each element of the result on its own line formatted as an integer.",
+      "expected_stdout": "11\n22\n33\n44\n"
+    },
+    {
+      "id": "simd_02_reduce",
+      "category": "simd_performance",
+      "prompt": "Write a complete Mojo program that creates a SIMD vector of 8 32-bit integers containing 1 through 8 and prints the sum of its elements using a SIMD reduction.",
+      "expected_stdout": "36\n"
+    },
+    {
+      "id": "api_01_string_methods",
+      "category": "stdlib_currency",
+      "prompt": "Write a complete Mojo program that takes the string '  Mojo Rocks  ', strips surrounding whitespace, uppercases it, and prints the result.",
+      "expected_stdout": "MOJO ROCKS\n"
+    },
+    {
+      "id": "api_02_stringable",
+      "category": "stdlib_currency",
+      "prompt": "Write a complete Mojo program that defines a struct Temp with a Float64 celsius field that can be converted to a String (so it works directly with print), formatted as the integer degrees followed by 'C'. Create Temp(21.0) and print it.",
+      "expected_stdout": "21C\n"
+    },
+    {
+      "id": "api_03_iterate_range_step",
+      "category": "stdlib_currency",
+      "prompt": "Write a complete Mojo program that prints the even numbers from 10 down to 2 inclusive, one per line, using a range with a negative step.",
+      "expected_stdout": "10\n8\n6\n4\n2\n"
+    },
+    {
+      "id": "interop_01_python_import",
+      "category": "python_interop",
+      "prompt": "Write a complete Mojo program that imports Python's math module through Mojo's Python interop and prints the integer floor of Python's math.sqrt(1764).",
+      "expected_stdout": "42\n"
+    },
+    {
+      "id": "basics_03_while_sum",
+      "category": "basics_control",
+      "prompt": "Write a complete Mojo program that uses a while loop to sum the integers from 1 to 100 (inclusive) and prints the result.",
+      "expected_stdout": "5050\n"
+    },
+    {
+      "id": "basics_04_recursion",
+      "category": "basics_control",
+      "prompt": "Write a complete Mojo program with a recursive function that computes the factorial of a number, then prints the factorial of 10.",
+      "expected_stdout": "3628800\n"
+    },
+    {
+      "id": "pydiv_05_copy_semantics",
+      "category": "python_divergence",
+      "prompt": "Write a complete Mojo program that creates a list containing the integers 1, 2, 3, makes an independent copy of that list, appends 4 to the copy only, and prints the length of the original list followed by the length of the copy, one per line.",
+      "expected_stdout": "3\n4\n"
+    },
+    {
+      "id": "pydiv_06_struct_equality",
+      "category": "python_divergence",
+      "prompt": "Write a complete Mojo program that defines a 2D point type with integer fields x and y and supports equality comparison between two points (so `==` compares field values, not identity). Create three points: (1,2), (1,2), and (3,4). Print the result of comparing the first two for equality, then the result of comparing the first and third, each on its own line.",
+      "expected_stdout": "True\nFalse\n"
+    },
+    {
+      "id": "pydiv_07_list_boolable",
+      "category": "python_divergence",
+      "prompt": "Write a complete Mojo program that creates an empty list of integers and a non-empty list of integers, and for each list prints 'empty' if the list itself evaluates as false (has no elements) or 'not empty' otherwise, without calling any length function directly in the condition.",
+      "expected_stdout": "empty\nnot empty\n"
+    },
+    {
+      "id": "pydiv_08_heterogeneous_variant",
+      "category": "python_divergence",
+      "prompt": "Write a complete Mojo program that stores three values of different types \u2014 the integer 1, the floating-point number 2.5, and the string 'three' \u2014 together in a single list (something Python would do with a plain list of mixed types), then prints: the integer as-is, the floating-point value truncated to an integer, and the string, each on its own line.",
+      "expected_stdout": "1\n2\nthree\n"
+    },
+    {
+      "id": "own_04_swap_mut_refs",
+      "category": "ownership_borrow",
+      "prompt": "Write a complete Mojo program with a function that takes two integer arguments by mutable reference and swaps their values in place. Declare two variables set to 5 and 9, call the function on them, and print both variables afterward, one per line.",
+      "expected_stdout": "9\n5\n"
+    },
+    {
+      "id": "own_05_mut_list_arg",
+      "category": "ownership_borrow",
+      "prompt": "Write a complete Mojo program with a function that takes a list of integers by mutable reference and a value, and appends that value to the list twice. Create an empty list, call the function once with the value 7, then print the list's length and its last element, one per line.",
+      "expected_stdout": "2\n7\n"
+    },
+    {
+      "id": "own_06_mutating_method",
+      "category": "ownership_borrow",
+      "prompt": "Write a complete Mojo program that defines a Rectangle struct with integer width and height fields and a method scale(factor) that mutates both fields in place by multiplying them by factor (the method must mutate the instance). Create a Rectangle(3, 7), call scale(2), then print width times height.",
+      "expected_stdout": "84\n"
+    },
+    {
+      "id": "own_07_return_owned",
+      "category": "ownership_borrow",
+      "prompt": "Write a complete Mojo program that defines a struct holding a String label, and a function that constructs an instance of that struct with the label 'owned' and returns it by transferring ownership out of the function. Call the function, store the result, and print its label field.",
+      "expected_stdout": "owned\n"
+    },
+    {
+      "id": "own_08_transfer_and_mutate",
+      "category": "ownership_borrow",
+      "prompt": "Write a complete Mojo program with a function that takes ownership of a String (ownership must be transferred, not copied or borrowed) and a list of integers by mutable reference, and appends the length of the string to the list. Call the function twice, once with 'hello' and once with 'hi', on the same list, then print the list's two elements, one per line.",
+      "expected_stdout": "5\n2\n"
+    },
+    {
+      "id": "trait_03_generic_struct",
+      "category": "traits_generics",
+      "prompt": "Write a complete Mojo program that defines two separate box-like structs, one wrapping an integer value and one wrapping a string value, each with a get() method returning its wrapped value. Create an integer box holding 7 and a string box holding 'hi', and print the result of get() for each, one per line.",
+      "expected_stdout": "7\nhi\n"
+    },
+    {
+      "id": "trait_04_trait_two_methods",
+      "category": "traits_generics",
+      "prompt": "Write a complete Mojo program that defines a trait with two methods, name() and sound(), both returning a String, two structs Dog and Cat conforming to it (Dog: name 'Dog', sound 'woof'; Cat: name 'Cat', sound 'meow'), and a generic function that accepts any conforming value and prints '<name> says <sound>'. Call it once with each struct.",
+      "expected_stdout": "Dog says woof\nCat says meow\n"
+    },
+    {
+      "id": "trait_05_comparable_sort",
+      "category": "traits_generics",
+      "prompt": "Write a complete Mojo program that defines a Person struct with an integer age field that supports ordering comparisons (so the built-in sort can order a list of them by age). Create a list of three Person values with ages 30, 10, and 20, sort the list, then print each person's age in sorted order, one per line.",
+      "expected_stdout": "10\n20\n30\n"
+    },
+    {
+      "id": "trait_06_param_struct",
+      "category": "traits_generics",
+      "prompt": "Write a complete Mojo program that defines a struct parameterized by a compile-time integer parameter representing a multiplication factor, with a method apply(x) that returns x times the factor. Instantiate it with factor 3 and call apply(14), printing the result.",
+      "expected_stdout": "42\n"
+    },
+    {
+      "id": "err_03_multi_branch_raise",
+      "category": "error_handling",
+      "prompt": "Write a complete Mojo program with a function classify that raises an error with message 'negative' if its integer argument is less than 0, raises an error with message 'too big' if the argument is greater than 100, and otherwise returns the string 'ok'. Call it in a loop over the values 50, -5, and 200, each inside its own try block, printing either the returned string or the caught error message for each.",
+      "expected_stdout": "ok\nnegative\ntoo big\n"
+    },
+    {
+      "id": "err_04_raise_propagation",
+      "category": "error_handling",
+      "prompt": "Write a complete Mojo program with a function inner that raises an error with message 'zero' if its integer argument is 0, otherwise returns 100 integer-divided by the argument; and a function outer that calls inner and adds 1 to its result without catching any error itself (the error must propagate up uncaught through outer). Call outer(4) and print the result; then call outer(0) inside a try block in main and print the caught error message.",
+      "expected_stdout": "26\nzero\n"
+    },
+    {
+      "id": "err_05_optional_chain",
+      "category": "error_handling",
+      "prompt": "Write a complete Mojo program with a function parse_positive that returns an optional integer: the value itself if positive, otherwise empty; and a second function double_if_present that takes that optional, returning double the contained value if present or 0 otherwise. Call parse_positive(21) then double_if_present on the result and print it; do the same for parse_positive(-5) and print that result.",
+      "expected_stdout": "42\n0\n"
+    },
+    {
+      "id": "simd_03_vector_multiply",
+      "category": "simd_performance",
+      "prompt": "Write a complete Mojo program that creates two SIMD vectors of 4 32-bit integers, [1,2,3,4] and [5,6,7,8], multiplies them elementwise, and prints each element of the result on its own line.",
+      "expected_stdout": "5\n12\n21\n32\n"
+    },
+    {
+      "id": "simd_04_reduce_minmax",
+      "category": "simd_performance",
+      "prompt": "Write a complete Mojo program that creates a SIMD vector of 8 32-bit integers containing 3, 1, 4, 1, 5, 9, 2, 6 and prints its maximum element followed by its minimum element, using SIMD reductions, one per line.",
+      "expected_stdout": "9\n1\n"
+    },
+    {
+      "id": "simd_05_splat_multiply",
+      "category": "simd_performance",
+      "prompt": "Write a complete Mojo program that creates a SIMD vector of 4 32-bit floats where every lane holds the value 3.0 (a splat), multiplies it elementwise by the SIMD vector [1,2,3,4], and prints each result formatted as an integer, one per line.",
+      "expected_stdout": "3\n6\n9\n12\n"
+    },
+    {
+      "id": "simd_06_cast_dtype",
+      "category": "simd_performance",
+      "prompt": "Write a complete Mojo program that creates a SIMD vector of 4 32-bit integers [10,20,30,40], casts it to 32-bit floats, divides by 2.0, casts the result back to 32-bit integers, and prints each element on its own line.",
+      "expected_stdout": "5\n10\n15\n20\n"
+    },
+    {
+      "id": "api_04_split_join",
+      "category": "stdlib_currency",
+      "prompt": "Write a complete Mojo program that splits the string 'a,b,c,d' on commas into its parts, joins those parts back together with a comma, then prints the result with every comma replaced by ' | '.",
+      "expected_stdout": "a | b | c | d\n"
+    },
+    {
+      "id": "api_05_find_replace",
+      "category": "stdlib_currency",
+      "prompt": "Write a complete Mojo program that takes the string 'hello world', replaces 'world' with 'mojo' and prints the result; then prints the index of the first occurrence of the substring 'ss' within the string 'mississippi'.",
+      "expected_stdout": "hello mojo\n2\n"
+    },
+    {
+      "id": "api_06_no_comprehension",
+      "category": "stdlib_currency",
+      "prompt": "Write a complete Mojo program that builds a list containing the squares of 1 through 5 using an explicit loop (Mojo does not support Python-style list comprehensions) and prints each element on its own line.",
+      "expected_stdout": "1\n4\n9\n16\n25\n"
+    },
+    {
+      "id": "api_07_dict_values_sum",
+      "category": "stdlib_currency",
+      "prompt": "Write a complete Mojo program that creates a dictionary mapping the strings 'a', 'b', 'c' to the integers 10, 20, 30, sums all the values by iterating over them, and prints the total.",
+      "expected_stdout": "60\n"
+    },
+    {
+      "id": "api_08_stdlib_math",
+      "category": "stdlib_currency",
+      "prompt": "Write a complete Mojo program that uses Mojo's own standard library math function for square root (not Python interop) to compute the square root of 49.0, converts it to an integer, and prints the result.",
+      "expected_stdout": "7\n"
+    },
+    {
+      "id": "interop_02_python_list",
+      "category": "python_interop",
+      "prompt": "Write a complete Mojo program that creates a Python list through Mojo's Python interop, appends the integers 1, 2, and 3 to it, and prints its length.",
+      "expected_stdout": "3\n"
+    },
+    {
+      "id": "interop_03_python_dict",
+      "category": "python_interop",
+      "prompt": "Write a complete Mojo program that creates a Python dictionary through Mojo's Python interop, sets the key 'x' to 42, and prints the value stored at that key.",
+      "expected_stdout": "42\n"
+    },
+    {
+      "id": "interop_04_python_evaluate",
+      "category": "python_interop",
+      "prompt": "Write a complete Mojo program that uses Mojo's Python interop to evaluate the Python expression that uppercases the string 'hello world', and prints the result.",
+      "expected_stdout": "HELLO WORLD\n"
+    },
+    {
+      "id": "interop_05_python_json",
+      "category": "python_interop",
+      "prompt": "Write a complete Mojo program that imports Python's json module through Mojo's Python interop, parses the JSON text '{\"answer\": 42}', and prints the value associated with the key 'answer'.",
+      "expected_stdout": "42\n"
+    }
+  ]
+}

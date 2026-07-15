@@ -1,0 +1,44 @@
+{
+  "run_id": "20260714T093207Z",
+  "toolchain": "mojo 0.26.2.0",
+  "n_tasks": 1,
+  "max_repair_rounds": 3,
+  "models": [
+    {
+      "model": "claude-sonnet-5",
+      "raw_pass_rate": 1.0,
+      "repaired_pass_rate": 1.0,
+      "tokens_in": 188,
+      "tokens_out": 103,
+      "raw_cost_usd": 0.0021,
+      "total_cost_usd": 0.0021,
+      "tasks": [
+        {
+          "task_id": "basics_01_fizzbuzz",
+          "category": "basics_control",
+          "raw_pass": true,
+          "final_pass": true,
+          "rounds_used": 0,
+          "first_failure_stage": "pass",
+          "tokens_in": 188,
+          "tokens_out": 103,
+          "attempts": [
+            {
+              "round": 0,
+              "source": "fn main():\n    for i in range(1, 16):\n        if i % 15 == 0:\n            print(\"FizzBuzz\")\n        elif i % 3 == 0:\n            print(\"Fizz\")\n        elif i % 5 == 0:\n            print(\"Buzz\")\n        else:\n            print(i)\n",
+              "api_s": 2.76,
+              "tokens_in": 188,
+              "tokens_out": 103,
+              "passed": true,
+              "stage": "pass",
+              "stdout": "1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz\n",
+              "errors": "",
+              "duration_s": 1.7073287963867188
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "wall_time_s": 5.5
+}
