@@ -15,12 +15,20 @@ MOJO_BIN = shutil.which("mojo") or str(ROOT / ".venv" / "bin" / "mojo")
 
 # --- Generation ---
 ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
+# Cross-vendor models route through OpenRouter (one account/key for every
+# non-Anthropic provider) instead of separate OpenAI/Google SDKs+accounts.
+# Dispatch rule in generate.py: a "/" in the model id means OpenRouter
+# (OpenRouter ids are always "vendor/model"); no slash means native Anthropic.
+OPENROUTER_API_KEY = os.environ.get("OPENROUTER_API_KEY", "")
+OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
+
 # Models to benchmark. Each gets a full raw + repaired run.
 MODELS = [
     "claude-sonnet-5",
     "claude-opus-4-8",
     # "claude-haiku-4-5",   # cheaper contrast point
-    # TODO(handoff): add OpenAI/Gemini via their SDKs for the cross-vendor story
+    "openai/gpt-5.6-terra-pro",       # OpenAI flagship-tier, via OpenRouter
+    "google/gemini-3.1-pro-preview",  # Google flagship-tier, via OpenRouter
 ]
 MAX_TOKENS = 2000
 # pass@1 benchmark: thinking off so the whole token budget is the program
@@ -29,11 +37,14 @@ MAX_TOKENS = 2000
 THINKING = {"type": "disabled"}
 
 # $/MTok (input, output) for cost reporting. Sonnet 5 has intro pricing
-# ($2/$10) through 2026-08-31; standard rates used here.
+# ($2/$10) through 2026-08-31; standard rates used here. OpenRouter prices
+# verified live against https://openrouter.ai/api/v1/models (2026-07-14).
 PRICING = {
     "claude-sonnet-5": (3.00, 15.00),
     "claude-haiku-4-5": (1.00, 5.00),
     "claude-opus-4-8": (5.00, 25.00),
+    "openai/gpt-5.6-terra-pro": (2.50, 15.00),
+    "google/gemini-3.1-pro-preview": (2.00, 12.00),
 }
 
 # --- Sampling ---

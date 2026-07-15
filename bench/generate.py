@@ -1,35 +1,54 @@
-"""Model interface: raw generation + repair-round generation via Anthropic API.
+"""Model interface: raw generation + repair-round generation.
 
-Cross-vendor (OpenAI/Gemini) adapters are stubbed at the bottom.
+Two backends, dispatched on the model id:
+  - no "/" in the id  -> native Anthropic SDK (e.g. "claude-sonnet-5")
+  - "/" in the id     -> OpenRouter's OpenAI-compatible API (e.g.
+                         "openai/gpt-5.6-terra-pro", "google/gemini-3.1-pro-preview")
+OpenRouter ids are always "vendor/model", so the slash is a reliable router —
+one account/key covers every non-Anthropic provider instead of separate
+OpenAI/Google SDKs and billing relationships.
 """
 from __future__ import annotations
 
 import re
 
 import anthropic
+import openai
 
 from config import (
     ANTHROPIC_API_KEY,
+    OPENROUTER_API_KEY,
+    OPENROUTER_BASE_URL,
     MAX_TOKENS,
     THINKING,
     SYSTEM_PROMPT,
     REPAIR_PROMPT_TEMPLATE,
 )
 
-_client: anthropic.Anthropic | None = None
+_anthropic_client: anthropic.Anthropic | None = None
+_openrouter_client: openai.OpenAI | None = None
 
 
-def _get_client() -> anthropic.Anthropic:
-    global _client
-    if _client is None:
+def _get_anthropic_client() -> anthropic.Anthropic:
+    global _anthropic_client
+    if _anthropic_client is None:
         if not ANTHROPIC_API_KEY:
             raise RuntimeError("ANTHROPIC_API_KEY not set — export it before running.")
-        _client = anthropic.Anthropic(api_key=ANTHROPIC_API_KEY)
-    return _client
+        _anthropic_client = anthropic.Anthropic(api_key=ANTHROPIC_API_KEY)
+    return _anthropic_client
 
 
-def _call(model: str, messages: list[dict]) -> tuple[str, dict]:
-    resp = _get_client().messages.create(
+def _get_openrouter_client() -> openai.OpenAI:
+    global _openrouter_client
+    if _openrouter_client is None:
+        if not OPENROUTER_API_KEY:
+            raise RuntimeError("OPENROUTER_API_KEY not set — export it before running.")
+        _openrouter_client = openai.OpenAI(api_key=OPENROUTER_API_KEY, base_url=OPENROUTER_BASE_URL)
+    return _openrouter_client
+
+
+def _call_anthropic(model: str, messages: list[dict]) -> tuple[str, dict]:
+    resp = _get_anthropic_client().messages.create(
         model=model,
         max_tokens=MAX_TOKENS,
         thinking=THINKING,
@@ -42,6 +61,30 @@ def _call(model: str, messages: list[dict]) -> tuple[str, dict]:
         "tokens_out": resp.usage.output_tokens,
     }
     return text, usage
+
+
+def _call_openrouter(model: str, messages: list[dict]) -> tuple[str, dict]:
+    # No reasoning-effort/thinking param here: unlike Anthropic there's no
+    # single knob that means "off" across every OpenRouter-hosted vendor, so
+    # every model runs its own provider default. Noted as a methodology
+    # caveat rather than solved — see README.
+    resp = _get_openrouter_client().chat.completions.create(
+        model=model,
+        max_tokens=MAX_TOKENS,
+        messages=[{"role": "system", "content": SYSTEM_PROMPT}, *messages],
+    )
+    text = resp.choices[0].message.content or ""
+    usage = {
+        "tokens_in": resp.usage.prompt_tokens,
+        "tokens_out": resp.usage.completion_tokens,
+    }
+    return text, usage
+
+
+def _call(model: str, messages: list[dict]) -> tuple[str, dict]:
+    if "/" in model:
+        return _call_openrouter(model, messages)
+    return _call_anthropic(model, messages)
 
 
 def strip_fences(text: str) -> str:
@@ -65,10 +108,3 @@ def generate_repair(model: str, task_prompt: str, prev_source: str, stage: str, 
     ]
     text, usage = _call(model, messages)
     return strip_fences(text), usage
-
-
-# --- TODO(handoff): cross-vendor adapters -----------------------------------
-# def generate_raw_openai(model, task_prompt): ...
-# def generate_raw_gemini(model, task_prompt): ...
-# Keep the same (task_prompt) -> source signature so run_bench stays vendor-
-# agnostic; register vendors in a dict {model_prefix: fn}.

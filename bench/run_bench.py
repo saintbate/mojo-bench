@@ -17,6 +17,10 @@ Usage:
   python run_bench.py --dry           # harness-only run using canned sources, no API
   python run_bench.py --task <id>     # single task (cheap live smoke test)
   python run_bench.py --limit N       # first N tasks
+  python run_bench.py --salvage results/run_<stamp>.json   # reuse valid
+      samples (non-bench_error) from a prior — possibly interrupted or
+      credit-exhausted — run instead of paying to regenerate them; only
+      fetches new samples to fill each task up to K
 """
 from __future__ import annotations
 
@@ -25,6 +29,7 @@ import json
 import statistics
 import time
 from datetime import datetime, timezone
+from pathlib import Path
 
 from config import TASKS_FILE, RESULTS_DIR, MODELS, MAX_REPAIR_ROUNDS, PRICING, K
 import compiler
@@ -76,8 +81,28 @@ def run_sample(model: str, task: dict) -> dict:
         }
 
 
-def run_task(model: str, task: dict, k: int) -> dict:
-    samples = [run_sample(model, task) for _ in range(k)]
+def load_salvage(path: str) -> dict[tuple[str, str], list[dict]]:
+    """Index valid (non-bench_error) samples from a prior results file by
+    (model, task_id), so a rerun can reuse already-paid-for API calls instead
+    of regenerating them. Order is preserved — taking the first K of these is
+    an unbiased subsample, equivalent to having only run K in the first place."""
+    run = json.loads(Path(path).read_text())
+    lookup: dict[tuple[str, str], list[dict]] = {}
+    for m in run["models"]:
+        for t in m["tasks"]:
+            valid = [s for s in t["samples"] if not s.get("bench_error")]
+            if valid:
+                lookup[(m["model"], t["task_id"])] = valid
+    return lookup
+
+
+def run_task(model: str, task: dict, k: int, salvaged: list[dict] | None = None) -> dict:
+    reused = list((salvaged or [])[:k])
+    fresh_needed = k - len(reused)
+    samples = reused + [run_sample(model, task) for _ in range(fresh_needed)]
+    if reused:
+        print(f"    (reused {len(reused)}/{k} samples from salvage; "
+              f"generated {fresh_needed} fresh)", flush=True)
     return {
         "task_id": task["id"],
         "category": task["category"],
@@ -97,11 +122,13 @@ def _cost_usd(model: str, tokens_in: int, tokens_out: int) -> float | None:
     return round((tokens_in * in_rate + tokens_out * out_rate) / 1_000_000, 4)
 
 
-def run_model(model: str, tasks: list[dict], k: int) -> dict:
+def run_model(model: str, tasks: list[dict], k: int,
+              salvage: dict[tuple[str, str], list[dict]] | None = None) -> dict:
     results = []
     for i, task in enumerate(tasks, 1):
         print(f"[{model}] {i}/{len(tasks)} {task['id']} (k={k}) ...", flush=True)
-        r = run_task(model, task, k)
+        salvaged = (salvage or {}).get((model, task["id"]))
+        r = run_task(model, task, k, salvaged)
         print(f"    raw={r['raw_pass_rate']:.0%} final={r['repaired_pass_rate']:.0%}", flush=True)
         results.append(r)
 
@@ -158,6 +185,8 @@ def main() -> None:
     parser.add_argument("--limit", type=int, help="run only the first N tasks")
     parser.add_argument("--k", type=int, default=K,
                         help=f"samples per task (default {K} from config; use 1 for cheap smoke tests)")
+    parser.add_argument("--salvage", help="prior results JSON to reuse valid samples from "
+                        "(skips regenerating anything that already succeeded there)")
     args = parser.parse_args()
 
     tasks = load_tasks()
@@ -171,6 +200,12 @@ def main() -> None:
     if args.limit:
         tasks = tasks[: args.limit]
 
+    salvage = load_salvage(args.salvage) if args.salvage else None
+    if salvage:
+        n_samples = sum(len(v) for v in salvage.values())
+        print(f"salvage: {len(salvage)} (model, task) pairs, {n_samples} reusable samples "
+              f"loaded from {args.salvage}", flush=True)
+
     RESULTS_DIR.mkdir(exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     t0 = time.time()
@@ -180,7 +215,7 @@ def main() -> None:
         "n_tasks": len(tasks),
         "k": args.k,
         "max_repair_rounds": MAX_REPAIR_ROUNDS,
-        "models": [run_model(m, tasks, args.k) for m in MODELS],
+        "models": [run_model(m, tasks, args.k, salvage) for m in MODELS],
         "wall_time_s": None,
     }
     run["wall_time_s"] = round(time.time() - t0, 1)
