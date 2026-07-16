@@ -24,17 +24,28 @@ OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 
 # Models to benchmark. Each gets a full raw + repaired run.
 MODELS = [
-    "claude-sonnet-5",
-    "claude-opus-4-8",
+    # "claude-sonnet-5",
+    # "claude-opus-4-8",
     # "claude-haiku-4-5",   # cheaper contrast point
-    "openai/gpt-5.6-terra-pro",       # OpenAI flagship-tier, via OpenRouter
-    "google/gemini-3.1-pro-preview",  # Google flagship-tier, via OpenRouter
+    # "openai/gpt-5.6-terra-pro",       # OpenAI flagship-tier, via OpenRouter
+    # "google/gemini-3.1-pro-preview",  # Google flagship-tier, via OpenRouter
+    "deepseek/deepseek-v4-pro",       # DeepSeek flagship-tier, via OpenRouter
+    "z-ai/glm-5.2",                   # Z.ai (Zhipu) flagship-tier, via OpenRouter
 ]
 MAX_TOKENS = 2000
 # pass@1 benchmark: thinking off so the whole token budget is the program
 # itself. Sonnet 5 runs adaptive thinking when the field is omitted, and
 # rejects non-default temperature/top_p with a 400 — so no sampling params.
 THINKING = {"type": "disabled"}
+
+# OpenRouter models have no equivalent "thinking: disabled" knob, and several
+# (confirmed: deepseek-v4-pro, glm-5.2) reason by default even outside the
+# vendor's dedicated "reasoning" line — hidden reasoning tokens count against
+# max_tokens same as visible output. At MAX_TOKENS=2000 this produced samples
+# that burned the entire budget on reasoning and emitted empty/near-empty
+# source (a harness artifact, not a real failure). Much larger budget so
+# reasoning-heavy models still have room left to actually write the program.
+OPENROUTER_MAX_TOKENS = 8000
 
 # $/MTok (input, output) for cost reporting. Sonnet 5 has intro pricing
 # ($2/$10) through 2026-08-31; standard rates used here. OpenRouter prices
@@ -45,6 +56,8 @@ PRICING = {
     "claude-opus-4-8": (5.00, 25.00),
     "openai/gpt-5.6-terra-pro": (2.50, 15.00),
     "google/gemini-3.1-pro-preview": (2.00, 12.00),
+    "deepseek/deepseek-v4-pro": (0.435, 0.87),
+    "z-ai/glm-5.2": (0.8414, 2.6444),
 }
 
 # --- Sampling ---

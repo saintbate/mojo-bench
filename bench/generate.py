@@ -20,6 +20,7 @@ from config import (
     OPENROUTER_API_KEY,
     OPENROUTER_BASE_URL,
     MAX_TOKENS,
+    OPENROUTER_MAX_TOKENS,
     THINKING,
     SYSTEM_PROMPT,
     REPAIR_PROMPT_TEMPLATE,
@@ -67,10 +68,15 @@ def _call_openrouter(model: str, messages: list[dict]) -> tuple[str, dict]:
     # No reasoning-effort/thinking param here: unlike Anthropic there's no
     # single knob that means "off" across every OpenRouter-hosted vendor, so
     # every model runs its own provider default. Noted as a methodology
-    # caveat rather than solved — see README.
+    # caveat rather than solved — see README. Because hidden reasoning tokens
+    # count against max_tokens, this budget is deliberately much larger than
+    # the Anthropic path's — a reasoning-heavy model that exhausts a small
+    # budget on reasoning alone emits empty/truncated code, which is a
+    # harness artifact, not a real failure (confirmed on deepseek-v4-pro and
+    # glm-5.2 at MAX_TOKENS=2000).
     resp = _get_openrouter_client().chat.completions.create(
         model=model,
-        max_tokens=MAX_TOKENS,
+        max_tokens=OPENROUTER_MAX_TOKENS,
         messages=[{"role": "system", "content": SYSTEM_PROMPT}, *messages],
     )
     text = resp.choices[0].message.content or ""
@@ -78,6 +84,14 @@ def _call_openrouter(model: str, messages: list[dict]) -> tuple[str, dict]:
         "tokens_in": resp.usage.prompt_tokens,
         "tokens_out": resp.usage.completion_tokens,
     }
+    # OpenRouter reports the real billed cost per call directly — more
+    # reliable than deriving cost from a static PRICING table, since hidden
+    # reasoning tokens and per-provider rates aren't always reflected there
+    # (confirmed: PRICING-derived cost underestimated real spend by ~70% on
+    # this exact pair of models).
+    cost = getattr(resp.usage, "cost", None)
+    if cost is not None:
+        usage["cost_usd"] = cost
     return text, usage
 
 

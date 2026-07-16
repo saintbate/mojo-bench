@@ -64,6 +64,10 @@ def run_sample(model: str, task: dict) -> dict:
             verdict = compiler.check(source, task["expected_stdout"])
             attempts.append({"round": rounds, "source": source, "api_s": api_s, **usage, **verdict.to_dict()})
 
+        # OpenRouter attempts carry a real billed cost_usd; Anthropic attempts
+        # don't (no such field in that API) — real_cost stays None in that
+        # case so the model-level rollup knows to fall back to PRICING.
+        real_costs = [a["cost_usd"] for a in attempts if "cost_usd" in a]
         return {
             "raw_pass": attempts[0]["passed"],
             "final_pass": verdict.passed,
@@ -71,13 +75,14 @@ def run_sample(model: str, task: dict) -> dict:
             "first_failure_stage": attempts[0]["stage"],
             "tokens_in": sum(a["tokens_in"] for a in attempts),
             "tokens_out": sum(a["tokens_out"] for a in attempts),
+            "real_cost_usd": sum(real_costs) if real_costs else None,
             "attempts": attempts,
         }
     except Exception as e:  # keep the run alive; record as a failed sample
         return {
             "raw_pass": False, "final_pass": False, "rounds_used": 0,
             "first_failure_stage": "bench_error", "attempts": [],
-            "tokens_in": 0, "tokens_out": 0, "bench_error": str(e),
+            "tokens_in": 0, "tokens_out": 0, "real_cost_usd": None, "bench_error": str(e),
         }
 
 
@@ -103,6 +108,7 @@ def run_task(model: str, task: dict, k: int, salvaged: list[dict] | None = None)
     if reused:
         print(f"    (reused {len(reused)}/{k} samples from salvage; "
               f"generated {fresh_needed} fresh)", flush=True)
+    real_costs = [s["real_cost_usd"] for s in samples if s.get("real_cost_usd") is not None]
     return {
         "task_id": task["id"],
         "category": task["category"],
@@ -111,6 +117,7 @@ def run_task(model: str, task: dict, k: int, salvaged: list[dict] | None = None)
         "repaired_pass_rate": sum(s["final_pass"] for s in samples) / k,
         "tokens_in": sum(s["tokens_in"] for s in samples),
         "tokens_out": sum(s["tokens_out"] for s in samples),
+        "real_cost_usd": sum(real_costs) if real_costs else None,
         "samples": samples,
     }
 
@@ -146,6 +153,20 @@ def run_model(model: str, tasks: list[dict], k: int,
     # raw = attempt-0 of every sample; the delta vs total is the repair cost
     raw_in = sum(s["attempts"][0]["tokens_in"] for r in results for s in r["samples"] if s["attempts"])
     raw_out = sum(s["attempts"][0]["tokens_out"] for r in results for s in r["samples"] if s["attempts"])
+
+    # Prefer OpenRouter's real billed cost (per-attempt cost_usd) over the
+    # PRICING-table estimate — confirmed the latter can be off by ~70% on
+    # reasoning-heavy models where hidden reasoning tokens aren't reflected
+    # in a static $/MTok table. Anthropic attempts have no cost_usd, so this
+    # falls back to _cost_usd for that path automatically (real_costs empty).
+    task_real_costs = [r["real_cost_usd"] for r in results if r.get("real_cost_usd") is not None]
+    raw_real_costs = [
+        a["cost_usd"] for r in results for s in r["samples"] for a in s["attempts"]
+        if a["round"] == 0 and "cost_usd" in a
+    ]
+    total_cost = sum(task_real_costs) if task_real_costs else _cost_usd(model, tokens_in, tokens_out)
+    raw_cost = sum(raw_real_costs) if raw_real_costs else _cost_usd(model, raw_in, raw_out)
+
     return {
         "model": model,
         "k": k,
@@ -155,8 +176,8 @@ def run_model(model: str, tasks: list[dict], k: int,
         "repaired_pass_std": std(rep_runs),
         "tokens_in": tokens_in,
         "tokens_out": tokens_out,
-        "raw_cost_usd": _cost_usd(model, raw_in, raw_out),
-        "total_cost_usd": _cost_usd(model, tokens_in, tokens_out),
+        "raw_cost_usd": raw_cost,
+        "total_cost_usd": total_cost,
         "tasks": results,
     }
 
